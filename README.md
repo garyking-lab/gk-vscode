@@ -74,6 +74,15 @@ The everyday workflow: `Option+Cmd+1` for the section skeleton, arrow to (or
 click) a section, `Option+Cmd+O` to edit just that section with everything
 else collapsed.
 
+Two behavior notes. In `.tex` files these commands account for LaTeX
+Workshop treating the preamble and the `document` environment as fold
+regions (sections actually sit at fold level 2). And VS Code never folds the
+region holding the cursor, so the section you are in stays open — press
+`Option+Cmd+T` if you want it closed too. These bindings require the LaTeX
+Workshop extension to be enabled; if folding ignores sections entirely,
+check that extensions haven't been disabled (Command Palette →
+"Extensions: Enable All Extensions", then reload).
+
 ## Basic commands cheat sheet
 
 The one to remember: `Cmd+Shift+P` opens the Command Palette — type what you

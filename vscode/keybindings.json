@@ -79,21 +79,67 @@
       "when": "editorTextFocus && editorLangId == latex"
     },
     // --- Outline-mode style folding (Emacs outline-mode workflow) ---
-    // Collapse everything down to sections / subsections / subsubsections
+    // In .tex files, LaTeX Workshop makes the preamble and the whole
+    // document environment fold regions, so sections sit at fold level 2,
+    // subsections at 3, etc. These chains unfold everything first, then fold
+    // deepest-to-shallowest so .tex files collapse to the intended depth.
+    // Note: fold-level commands never fold the region holding the cursor,
+    // so the section you are in stays open (Option+Cmd+T closes it).
+    {
+      "key": "alt+cmd+1",
+      "command": "runCommands",
+      "when": "editorTextFocus && editorLangId == latex",
+      "args": {
+        "commands": [
+          "editor.unfoldAll",
+          "editor.foldLevel4",
+          "editor.foldLevel3",
+          "editor.foldLevel2",
+          "editor.foldLevel1"
+        ]
+      }
+    },
+    {
+      "key": "alt+cmd+2",
+      "command": "runCommands",
+      "when": "editorTextFocus && editorLangId == latex",
+      "args": {
+        "commands": [
+          "editor.unfoldAll",
+          "editor.foldLevel4",
+          "editor.foldLevel3",
+          "editor.foldLevel1"
+        ]
+      }
+    },
+    {
+      "key": "alt+cmd+3",
+      "command": "runCommands",
+      "when": "editorTextFocus && editorLangId == latex",
+      "args": {
+        "commands": [
+          "editor.unfoldAll",
+          "editor.foldLevel5",
+          "editor.foldLevel4",
+          "editor.foldLevel1"
+        ]
+      }
+    },
+    // In markdown/code, heading/block levels are the fold levels directly.
     {
       "key": "alt+cmd+1",
       "command": "editor.foldLevel1",
-      "when": "editorTextFocus"
+      "when": "editorTextFocus && editorLangId != latex"
     },
     {
       "key": "alt+cmd+2",
       "command": "editor.foldLevel2",
-      "when": "editorTextFocus"
+      "when": "editorTextFocus && editorLangId != latex"
     },
     {
       "key": "alt+cmd+3",
       "command": "editor.foldLevel3",
-      "when": "editorTextFocus"
+      "when": "editorTextFocus && editorLangId != latex"
     },
     // Open all ("a" for all)
     {
