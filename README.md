@@ -58,6 +58,63 @@ Or just tell the agent: *"capture my VS Code config and push it"*.
 | `Option+Cmd+H` | Toggle highlighting of other occurrences of the word under the cursor |
 | `Option+'` | Insert LaTeX quotation marks (`` `` ... '' ``) in .tex files |
 
+## Basic commands cheat sheet
+
+The one to remember: `Cmd+Shift+P` opens the Command Palette — type what you
+want ("wrap", "theme", "recipe") and it finds the command, showing its
+shortcut if it has one.
+
+**Files and navigation**
+
+| Key | What it does |
+|---|---|
+| `Cmd+P` | Open a file by typing part of its name |
+| `Cmd+Shift+P` | Command Palette (run any command by name) |
+| `Ctrl+G` | Go to line number |
+| `Cmd+Shift+O` | Jump to a section/symbol in this file (LaTeX sections too) |
+| `Ctrl+Tab` | Switch between open files |
+| `Cmd+W` / `Cmd+S` | Close / save file |
+| `Cmd+B` | Show/hide the sidebar |
+| `Cmd+\` | Split the editor side by side |
+
+**Editing**
+
+| Key | What it does |
+|---|---|
+| `Cmd+Z` / `Cmd+Shift+Z` | Undo / redo |
+| `Cmd+D` | Select next occurrence of current word (repeat to multi-edit) |
+| `Option+Up/Down` | Move current line up/down |
+| `Option+Shift+Up/Down` | Duplicate current line up/down |
+| `Cmd+/` | Comment/uncomment line (uses `%` in .tex) |
+| `Cmd+X` (no selection) | Cut whole line |
+| `F2` | Rename symbol everywhere |
+
+**Search**
+
+| Key | What it does |
+|---|---|
+| `Cmd+F` | Find in this file |
+| `Cmd+Option+F` | Find and replace in this file |
+| `Cmd+Shift+F` | Search across all files in the folder |
+
+**LaTeX (LaTeX Workshop)**
+
+| Key | What it does |
+|---|---|
+| `Option+Cmd+B` | Build the document (default recipe) |
+| `Option+Cmd+Y` | Pick a build recipe (yours, see above) |
+| `Option+Cmd+V` | View the PDF in a tab |
+| `Shift+Option+B` | Open the PDF in the external viewer (yours) |
+| `Option+Cmd+J` | SyncTeX: jump from source to the spot in the PDF |
+| `Option+Cmd+C` | Clean auxiliary files |
+
+**Terminal and git**
+
+| Key | What it does |
+|---|---|
+| ``Ctrl+` `` | Show/hide the built-in terminal |
+| `Ctrl+Shift+G` | Open the Source Control (git) panel |
+
 ## Notable settings already configured
 
 - **LaTeX**: 12 build recipes via LaTeX Workshop, including `latexmk`,
