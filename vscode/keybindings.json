@@ -148,5 +148,18 @@
           "editor.unfoldRecursively"
         ]
       }
+    },
+    // Cmd+Delete: delete to the beginning of the VISUAL (wrapped) line,
+    // like Emacs visual-line-mode, instead of the physical line.
+    {
+      "key": "cmd+backspace",
+      "command": "runCommands",
+      "when": "editorTextFocus && !editorReadonly",
+      "args": {
+        "commands": [
+          "cursorHomeSelect",
+          "deleteLeft"
+        ]
+      }
     }
 ]
