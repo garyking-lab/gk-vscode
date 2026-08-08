@@ -48,6 +48,35 @@ rm -rf "$HOME/.vscode/extensions/gk.gk-outline-0.1.0"
 mkdir -p "$HOME/.vscode/extensions"
 cp -R "$REPO_DIR/extensions/gk.gk-outline" "$HOME/.vscode/extensions/gk.gk-outline-0.1.0"
 
+# VS Code ignores extension folders that aren't listed in its manifest
+# (~/.vscode/extensions/extensions.json), so register it there. If the
+# manifest doesn't exist yet (fresh VS Code), the first launch scans the
+# folder and picks it up on its own.
+python3 - <<'PYEOF'
+import json, os, time
+p = os.path.expanduser('~/.vscode/extensions/extensions.json')
+if os.path.exists(p):
+    try:
+        d = json.load(open(p))
+    except Exception:
+        d = []
+    d = [e for e in d if e.get('identifier', {}).get('id') != 'gk.gk-outline']
+    d.append({
+        "identifier": {"id": "gk.gk-outline"},
+        "version": "0.1.0",
+        "location": {"$mid": 1,
+                     "path": os.path.expanduser('~/.vscode/extensions/gk.gk-outline-0.1.0'),
+                     "scheme": "file"},
+        "relativeLocation": "gk.gk-outline-0.1.0",
+        "metadata": {"installedTimestamp": int(time.time() * 1000),
+                     "pinned": True, "source": "resource"}
+    })
+    json.dump(d, open(p, 'w'))
+    print("    registered gk-outline in extensions.json")
+else:
+    print("    extensions.json not present yet; VS Code will pick up the folder on first launch")
+PYEOF
+
 echo "==> Installing extensions"
 while IFS= read -r ext; do
   [ -z "$ext" ] && continue
@@ -55,5 +84,5 @@ while IFS= read -r ext; do
 done < "$REPO_DIR/vscode/extensions.txt"
 
 echo
-echo "Done. Restart VS Code to pick up all changes."
+echo "Done. If VS Code was running during install, quit and reopen it."
 echo "Backup of previous config: $BACKUP_DIR"
