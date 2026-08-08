@@ -43,6 +43,11 @@ echo "==> Installing cSpell custom dictionary"
 mkdir -p "$HOME/.cspell"
 cp "$REPO_DIR/cspell/custom-dictionary-user.txt" "$HOME/.cspell/"
 
+echo "==> Installing local gk-outline extension (Emacs outline-mode folding)"
+rm -rf "$HOME/.vscode/extensions/gk.gk-outline-0.1.0"
+mkdir -p "$HOME/.vscode/extensions"
+cp -R "$REPO_DIR/extensions/gk.gk-outline" "$HOME/.vscode/extensions/gk.gk-outline-0.1.0"
+
 echo "==> Installing extensions"
 while IFS= read -r ext; do
   [ -z "$ext" ] && continue

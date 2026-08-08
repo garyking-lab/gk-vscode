@@ -79,51 +79,23 @@
       "when": "editorTextFocus && editorLangId == latex"
     },
     // --- Outline-mode style folding (Emacs outline-mode workflow) ---
-    // In .tex files, LaTeX Workshop makes the preamble and the whole
-    // document environment fold regions, so sections sit at fold level 2,
-    // subsections at 3, etc. These chains unfold everything first, then fold
-    // deepest-to-shallowest so .tex files collapse to the intended depth.
-    // Note: fold-level commands never fold the region holding the cursor,
-    // so the section you are in stays open (Option+Cmd+T closes it).
+    // In .tex files the gk-outline extension (in this repo) provides
+    // Emacs-style fold regions: each heading folds only its own body text,
+    // so every section/subsection/paragraph heading stays visible.
     {
       "key": "alt+cmd+1",
-      "command": "runCommands",
-      "when": "editorTextFocus && editorLangId == latex",
-      "args": {
-        "commands": [
-          "editor.unfoldAll",
-          "editor.foldLevel4",
-          "editor.foldLevel3",
-          "editor.foldLevel2",
-          "editor.foldLevel1"
-        ]
-      }
+      "command": "gkOutline.foldLevel1",
+      "when": "editorTextFocus && editorLangId == latex"
     },
     {
       "key": "alt+cmd+2",
-      "command": "runCommands",
-      "when": "editorTextFocus && editorLangId == latex",
-      "args": {
-        "commands": [
-          "editor.unfoldAll",
-          "editor.foldLevel4",
-          "editor.foldLevel3",
-          "editor.foldLevel1"
-        ]
-      }
+      "command": "gkOutline.foldLevel2",
+      "when": "editorTextFocus && editorLangId == latex"
     },
     {
       "key": "alt+cmd+3",
-      "command": "runCommands",
-      "when": "editorTextFocus && editorLangId == latex",
-      "args": {
-        "commands": [
-          "editor.unfoldAll",
-          "editor.foldLevel5",
-          "editor.foldLevel4",
-          "editor.foldLevel1"
-        ]
-      }
+      "command": "gkOutline.foldLevel3",
+      "when": "editorTextFocus && editorLangId == latex"
     },
     // In markdown/code, heading/block levels are the fold levels directly.
     {
@@ -154,11 +126,22 @@
       "when": "editorTextFocus"
     },
     // Solo the current section: collapse everything else, fully open this one
-    // ("o" for only)
+    // ("o" for only). In .tex: Emacs overview plus the cursor's body open.
     {
       "key": "alt+cmd+o",
       "command": "runCommands",
-      "when": "editorTextFocus",
+      "when": "editorTextFocus && editorLangId == latex",
+      "args": {
+        "commands": [
+          "gkOutline.foldLevel1",
+          "editor.unfoldRecursively"
+        ]
+      }
+    },
+    {
+      "key": "alt+cmd+o",
+      "command": "runCommands",
+      "when": "editorTextFocus && editorLangId != latex",
       "args": {
         "commands": [
           "editor.foldAllExcept",

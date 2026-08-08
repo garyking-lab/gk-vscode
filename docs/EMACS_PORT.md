@@ -9,6 +9,7 @@ get committed, so all Macs pick them up.
 
 | Emacs feature | VS Code status |
 |---|---|
+| **outline-mode** (headings visible, bodies folded) | **Ported.** The `gk-outline` extension in this repo provides Emacs-style fold regions for LaTeX; `Option+Cmd+1/2/3` for overviews, `Option+Cmd+T` toggle, `Option+Cmd+O` solo, `Option+Cmd+A` open all |
 | AUCTeX build via latexmk | LaTeX Workshop already has a `latexmk` recipe (`Option+Cmd+Y` to pick recipes) |
 | Spell checking (jinx) | Code Spell Checker + your custom dictionary, plus LTeX for grammar in LaTeX |
 | Markdown preview via pandoc | Built-in markdown preview covers most of this; the pandoc extension is installed for conversions |

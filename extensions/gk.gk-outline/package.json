@@ -1,0 +1,31 @@
+{
+  "name": "gk-outline",
+  "displayName": "GK Outline: Emacs outline-mode folding for LaTeX",
+  "description": "Folds LaTeX the way Emacs outline-mode does: every sectioning heading stays visible while its body text collapses.",
+  "version": "0.1.0",
+  "publisher": "gk",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:latex"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "gkOutline.foldLevel1",
+        "title": "GK Outline: Overview (all headings visible, all bodies folded)"
+      },
+      {
+        "command": "gkOutline.foldLevel2",
+        "title": "GK Outline: Open section bodies, fold subsections and deeper"
+      },
+      {
+        "command": "gkOutline.foldLevel3",
+        "title": "GK Outline: Open to subsection bodies, fold deeper"
+      }
+    ]
+  }
+}

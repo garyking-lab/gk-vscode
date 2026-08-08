@@ -4,7 +4,8 @@
     "editor.accessibilitySupport": "off",
     "outline.showKeys": false,
     "[latex]": {
-        "editor.wordWrap": "bounded"
+        "editor.wordWrap": "bounded",
+        "editor.defaultFoldingRangeProvider": "gk.gk-outline"
     },
     "files.associations": {
         "*.tex": "latex"

@@ -43,6 +43,7 @@ Or just tell the agent: *"capture my VS Code config and push it"*.
 | `vscode/snippets/` | Snippets — currently `q` → LaTeX ``\`\`...''`` quotes in .tex files |
 | `vscode/extensions.txt` | The full extension list, one ID per line |
 | `cspell/custom-dictionary-user.txt` | Personal spell-check dictionary (covariate, ignorability, Kosuke, ...) |
+| `extensions/gk.gk-outline/` | Our own tiny extension: Emacs outline-mode folding for LaTeX (see below) |
 | `install.sh` | Apply repo → this Mac |
 | `capture.sh` | Snapshot this Mac → repo |
 | `docs/EMACS_PORT.md` | Roadmap for porting IQSS.emacs features to VS Code |
@@ -58,30 +59,36 @@ Or just tell the agent: *"capture my VS Code config and push it"*.
 | `Option+Cmd+H` | Toggle highlighting of other occurrences of the word under the cursor |
 | `Option+'` | Insert LaTeX quotation marks (`` `` ... '' ``) in .tex files |
 
-**Outline-mode style folding** (works in LaTeX via section structure, and in
-markdown/code via headings/blocks):
+**Outline-mode style folding.** In `.tex` files this works exactly like
+Emacs outline-mode, via the small `gk-outline` extension that lives in this
+repo: every heading folds only its own body text, so all
+section/subsection/paragraph headings stay visible no matter what is
+collapsed.
 
 | Key | What it does |
 |---|---|
-| `Option+Cmd+1` | Collapse everything down to sections |
-| `Option+Cmd+2` | Collapse down to subsections |
-| `Option+Cmd+3` | Collapse down to subsubsections |
-| `Option+Cmd+A` | Open all |
-| `Option+Cmd+T` | Toggle the section under the cursor open/closed |
-| `Option+Cmd+O` | Solo: collapse everything else, fully open the section under the cursor |
+| `Option+Cmd+1` | Overview: every heading visible, all body text hidden (the Emacs outline view) |
+| `Option+Cmd+2` | Same, but section intro text (before the first subsection) stays open |
+| `Option+Cmd+3` | Same, but section and subsection intro text stays open |
+| `Option+Cmd+A` | Open everything |
+| `Option+Cmd+T` | Toggle the body under the cursor open/closed |
+| `Option+Cmd+O` | Solo: overview plus the body under the cursor fully open |
 
-The everyday workflow: `Option+Cmd+1` for the section skeleton, arrow to (or
-click) a section, `Option+Cmd+O` to edit just that section with everything
-else collapsed.
+The everyday workflow: `Option+Cmd+1` for the skeleton, arrow to (or click)
+a heading, then `Option+Cmd+T` to open just that body — or `Option+Cmd+O`
+from anywhere to solo the part you're editing.
 
-Two behavior notes. In `.tex` files these commands account for LaTeX
-Workshop treating the preamble and the `document` environment as fold
-regions (sections actually sit at fold level 2). And VS Code never folds the
-region holding the cursor, so the section you are in stays open — press
-`Option+Cmd+T` if you want it closed too. These bindings require the LaTeX
-Workshop extension to be enabled; if folding ignores sections entirely,
-check that extensions haven't been disabled (Command Palette →
-"Extensions: Enable All Extensions", then reload).
+In markdown and code files the same keys use VS Code's native fold levels
+(headings/blocks), which are hierarchical: folding a level hides what's
+beneath it.
+
+How the LaTeX part works: VS Code's stock folding (from LaTeX Workshop)
+makes a section's fold region span the whole section including its
+subsections, so collapsing anything hides the child headings — nothing like
+Emacs. The `gk-outline` extension supplies Emacs-style regions instead
+(heading to next heading of any level) and is set as the default folding
+provider for LaTeX in `settings.json`. `install.sh` installs it
+automatically.
 
 ## Basic commands cheat sheet
 
