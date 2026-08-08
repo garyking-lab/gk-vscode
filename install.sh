@@ -1,0 +1,54 @@
+#!/bin/bash
+# install.sh — apply this repo's VS Code configuration to this Mac.
+#
+# What it does:
+#   1. Backs up your current VS Code user config (timestamped, in ~/.gk-vscode-backups)
+#   2. Copies settings.json, keybindings.json, and snippets into VS Code's user folder
+#   3. Installs the cSpell custom dictionary to ~/.cspell/
+#   4. Installs every extension listed in vscode/extensions.txt
+#
+# Safe to re-run any time; it always backs up before overwriting.
+
+set -euo pipefail
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CODE_USER="$HOME/Library/Application Support/Code/User"
+BACKUP_DIR="$HOME/.gk-vscode-backups/$(date +%Y%m%d-%H%M%S)"
+
+# Find the `code` CLI (installed with VS Code; enable via Cmd+Shift+P >
+# "Shell Command: Install 'code' command in PATH" if missing).
+if ! command -v code >/dev/null 2>&1; then
+  if [ -x "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" ]; then
+    export PATH="/Applications/Visual Studio Code.app/Contents/Resources/app/bin:$PATH"
+  else
+    echo "ERROR: 'code' CLI not found. Install VS Code first (brew install --cask visual-studio-code)." >&2
+    exit 1
+  fi
+fi
+
+echo "==> Backing up current config to $BACKUP_DIR"
+mkdir -p "$BACKUP_DIR"
+for f in settings.json keybindings.json; do
+  [ -f "$CODE_USER/$f" ] && cp "$CODE_USER/$f" "$BACKUP_DIR/"
+done
+[ -d "$CODE_USER/snippets" ] && cp -R "$CODE_USER/snippets" "$BACKUP_DIR/"
+
+echo "==> Installing settings, keybindings, and snippets"
+mkdir -p "$CODE_USER/snippets"
+cp "$REPO_DIR/vscode/settings.json"    "$CODE_USER/settings.json"
+cp "$REPO_DIR/vscode/keybindings.json" "$CODE_USER/keybindings.json"
+cp "$REPO_DIR"/vscode/snippets/*       "$CODE_USER/snippets/"
+
+echo "==> Installing cSpell custom dictionary"
+mkdir -p "$HOME/.cspell"
+cp "$REPO_DIR/cspell/custom-dictionary-user.txt" "$HOME/.cspell/"
+
+echo "==> Installing extensions"
+while IFS= read -r ext; do
+  [ -z "$ext" ] && continue
+  code --install-extension "$ext" --force >/dev/null && echo "    $ext"
+done < "$REPO_DIR/vscode/extensions.txt"
+
+echo
+echo "Done. Restart VS Code to pick up all changes."
+echo "Backup of previous config: $BACKUP_DIR"

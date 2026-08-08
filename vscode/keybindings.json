@@ -1,0 +1,81 @@
+// Place your key bindings in this file to override the defaultsauto[]
+[
+    {
+        "key": "alt+cmd+y",
+        "command": "latex-workshop.recipes"
+    },
+    {
+        "key": "shift+alt+b",
+        "command": "latex-workshop.viewExternal"
+    },
+    {
+      "key": "alt+cmd+f",
+      "command": "toggle",
+      "when": "editorTextFocus",
+      "args": {
+        "id": "inlineSuggest",
+        "value": [
+          {
+            "editor.inlineSuggest.enabled": true,
+            "editor.inlineSuggest.suppressSuggestions": false,
+            "github.copilot.editor.enableAutoCompletions": true,
+            "editor.suggest.showInlineDetails": true,
+            "editor.inlayHints.enabled": "on",
+            "editor.suggestOnTriggerCharacters": true,
+            "editor.suggest.selectionMode": "always"
+          },
+          {
+            "editor.inlineSuggest.enabled": false,
+            "editor.inlineSuggest.suppressSuggestions": true,
+            "github.copilot.editor.enableAutoCompletions": false,
+            "editor.suggest.showInlineDetails": false,
+            "editor.inlayHints.enabled": "off",
+            "editor.suggestOnTriggerCharacters": false,
+            "editor.suggest.selectionMode": "never"
+          }
+        ]
+      }
+    },
+    {
+      "key": "alt+cmd+q",
+      "command": "toggle",
+      "when": "editorTextFocus",
+      "args": {
+        "id": "dropdownSuggest",
+        "value": [
+          {
+            "editor.quickSuggestions": true,
+            "editor.suggestOnTriggerCharacters": true,
+            "editor.suggest.selectionMode": "always"
+          },
+          {
+            "editor.quickSuggestions": false,
+            "editor.suggestOnTriggerCharacters": false,
+            "editor.suggest.selectionMode": "never"
+          }
+        ]
+      }
+    },
+    {
+      "key": "alt+cmd+h",
+      "command": "toggle",
+      "when": "editorTextFocus",
+      "args": {
+        "id": "occurrences",
+        "value": [
+          {
+            "editor.occurrencesHighlight": "singleFile"
+          },
+          {
+            "editor.occurrencesHighlight": "off"
+          }
+        ]
+      }
+    },
+    {
+      "key": "alt+'",
+      "command": "editor.action.insertSnippet",
+      "args": {"name": "LaTeX Quotation Marks"},
+      "when": "editorTextFocus && editorLangId == latex"
+    }
+]
