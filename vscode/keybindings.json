@@ -77,5 +77,47 @@
       "command": "editor.action.insertSnippet",
       "args": {"name": "LaTeX Quotation Marks"},
       "when": "editorTextFocus && editorLangId == latex"
+    },
+    // --- Outline-mode style folding (Emacs outline-mode workflow) ---
+    // Collapse everything down to sections / subsections / subsubsections
+    {
+      "key": "alt+cmd+1",
+      "command": "editor.foldLevel1",
+      "when": "editorTextFocus"
+    },
+    {
+      "key": "alt+cmd+2",
+      "command": "editor.foldLevel2",
+      "when": "editorTextFocus"
+    },
+    {
+      "key": "alt+cmd+3",
+      "command": "editor.foldLevel3",
+      "when": "editorTextFocus"
+    },
+    // Open all ("a" for all)
+    {
+      "key": "alt+cmd+a",
+      "command": "editor.unfoldAll",
+      "when": "editorTextFocus"
+    },
+    // Toggle the section under the cursor open/closed ("t" for toggle)
+    {
+      "key": "alt+cmd+t",
+      "command": "editor.toggleFold",
+      "when": "editorTextFocus"
+    },
+    // Solo the current section: collapse everything else, fully open this one
+    // ("o" for only)
+    {
+      "key": "alt+cmd+o",
+      "command": "runCommands",
+      "when": "editorTextFocus",
+      "args": {
+        "commands": [
+          "editor.foldAllExcept",
+          "editor.unfoldRecursively"
+        ]
+      }
     }
 ]

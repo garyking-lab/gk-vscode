@@ -58,6 +58,22 @@ Or just tell the agent: *"capture my VS Code config and push it"*.
 | `Option+Cmd+H` | Toggle highlighting of other occurrences of the word under the cursor |
 | `Option+'` | Insert LaTeX quotation marks (`` `` ... '' ``) in .tex files |
 
+**Outline-mode style folding** (works in LaTeX via section structure, and in
+markdown/code via headings/blocks):
+
+| Key | What it does |
+|---|---|
+| `Option+Cmd+1` | Collapse everything down to sections |
+| `Option+Cmd+2` | Collapse down to subsections |
+| `Option+Cmd+3` | Collapse down to subsubsections |
+| `Option+Cmd+A` | Open all |
+| `Option+Cmd+T` | Toggle the section under the cursor open/closed |
+| `Option+Cmd+O` | Solo: collapse everything else, fully open the section under the cursor |
+
+The everyday workflow: `Option+Cmd+1` for the section skeleton, arrow to (or
+click) a section, `Option+Cmd+O` to edit just that section with everything
+else collapsed.
+
 ## Basic commands cheat sheet
 
 The one to remember: `Cmd+Shift+P` opens the Command Palette — type what you
