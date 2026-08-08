@@ -58,6 +58,7 @@ Or just tell the agent: *"capture my VS Code config and push it"*.
 | `Option+Cmd+Q` | Toggle the dropdown suggestion popup on and off |
 | `Option+Cmd+H` | Toggle highlighting of other occurrences of the word under the cursor |
 | `Option+'` | Insert LaTeX quotation marks (`` `` ... '' ``) in .tex files |
+| `Cmd+Delete` | Delete to the beginning of the visual (wrapped) line, like Emacs — not the physical line |
 
 **Outline-mode style folding.** In `.tex` files this works exactly like
 Emacs outline-mode, via the small `gk-outline` extension that lives in this
