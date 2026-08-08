@@ -135,13 +135,101 @@ async function applyLevel(threshold) {
     }
 }
 
+// --- Heading decorations: Emacs font-latex-sectioning style ---
+// Per-level color/weight/size so headings stand out from body text.
+// The font-size is applied through the textDecoration escape hatch; values
+// are kept small so enlarged text still fits within the line height.
+
+function makeDeco(opts) {
+    return vscode.window.createTextEditorDecorationType({
+        rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed,
+        ...opts
+    });
+}
+
+let DECOS = null;
+function ensureDecos() {
+    if (DECOS) {
+        return DECOS;
+    }
+    const partChapter = makeDeco({
+        fontWeight: 'bold',
+        textDecoration: 'none; font-size: 1.2em',
+        light: { color: '#1a3e8c' },
+        dark: { color: '#4FC1FF' }
+    });
+    DECOS = {
+        0: partChapter,
+        1: partChapter,
+        2: makeDeco({ // section
+            fontWeight: 'bold',
+            textDecoration: 'none; font-size: 1.15em',
+            light: { color: '#1a3e8c' },
+            dark: { color: '#4FC1FF' }
+        }),
+        3: makeDeco({ // subsection
+            fontWeight: 'bold',
+            textDecoration: 'none; font-size: 1.07em',
+            light: { color: '#2f5fb3' },
+            dark: { color: '#9CDCFE' }
+        }),
+        4: makeDeco({ // subsubsection
+            fontWeight: 'bold',
+            light: { color: '#2f5fb3' },
+            dark: { color: '#9CDCFE' }
+        }),
+        5: makeDeco({ // paragraph
+            fontWeight: 'bold',
+            fontStyle: 'italic',
+            light: { color: '#7a3e9d' },
+            dark: { color: '#C586C0' }
+        })
+    };
+    return DECOS;
+}
+
+function updateDecorations(editor) {
+    if (!editor || editor.document.languageId !== 'latex') {
+        return;
+    }
+    const decos = ensureDecos();
+    const st = computeStructure(editor.document);
+    const buckets = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [] };
+    for (const h of st.headings) {
+        const line = editor.document.lineAt(h.line);
+        buckets[h.level].push(new vscode.Range(
+            h.line, line.firstNonWhitespaceCharacterIndex,
+            h.line, line.text.length
+        ));
+    }
+    for (const lvl of Object.keys(decos)) {
+        editor.setDecorations(decos[lvl], buckets[lvl]);
+    }
+}
+
+function updateAllVisible() {
+    for (const editor of vscode.window.visibleTextEditors) {
+        updateDecorations(editor);
+    }
+}
+
 function activate(context) {
+    let timer = null;
     context.subscriptions.push(
         vscode.languages.registerFoldingRangeProvider({ language: 'latex' }, provider),
         vscode.commands.registerCommand('gkOutline.foldLevel1', () => applyLevel(0)),
         vscode.commands.registerCommand('gkOutline.foldLevel2', () => applyLevel(HIERARCHY.indexOf('subsection'))),
-        vscode.commands.registerCommand('gkOutline.foldLevel3', () => applyLevel(HIERARCHY.indexOf('subsubsection')))
+        vscode.commands.registerCommand('gkOutline.foldLevel3', () => applyLevel(HIERARCHY.indexOf('subsubsection'))),
+        vscode.window.onDidChangeActiveTextEditor(updateDecorations),
+        vscode.workspace.onDidChangeTextDocument(e => {
+            if (e.document.languageId !== 'latex') {
+                return;
+            }
+            clearTimeout(timer);
+            timer = setTimeout(updateAllVisible, 300);
+        })
     );
+    updateAllVisible();
 }
 
 function deactivate() {}

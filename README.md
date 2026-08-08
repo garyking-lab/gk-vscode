@@ -90,6 +90,13 @@ Emacs. The `gk-outline` extension supplies Emacs-style regions instead
 provider for LaTeX in `settings.json`. `install.sh` installs it
 automatically.
 
+The extension also styles heading lines like Emacs's `font-latex` faces so
+they stand out from body text: sections are larger, bold, and bright blue;
+subsections slightly smaller in a lighter blue; `\paragraph` headings bold
+italic purple. Colors adapt to light and dark themes. To tune them, edit
+`ensureDecos()` in `extensions/gk.gk-outline/extension.js` and re-run
+`install.sh`.
+
 ## Basic commands cheat sheet
 
 The one to remember: `Cmd+Shift+P` opens the Command Palette — type what you
