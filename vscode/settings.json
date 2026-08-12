@@ -110,10 +110,13 @@
                 "-interaction=nonstopmode",
                 "-file-line-error",
                 "-pdf",
-                "-outdir=%OUTDIR%",
+                "-auxdir=build",
+                "-emulate-aux-dir",
                 "%DOC%"
             ],
-            "env": {}
+            "env": {
+                "TEXINPUTS": ".:build:"
+            }
         },
         {
             "name": "lualatexmk",
@@ -123,10 +126,13 @@
                 "-interaction=nonstopmode",
                 "-file-line-error",
                 "-lualatex",
-                "-outdir=%OUTDIR%",
+                "-auxdir=build",
+                "-emulate-aux-dir",
                 "%DOC%"
             ],
-            "env": {}
+            "env": {
+                "TEXINPUTS": ".:build:"
+            }
         },
         {
             "name": "xelatexmk",
@@ -136,18 +142,25 @@
                 "-interaction=nonstopmode",
                 "-file-line-error",
                 "-xelatex",
-                "-outdir=%OUTDIR%",
+                "-auxdir=build",
+                "-emulate-aux-dir",
                 "%DOC%"
             ],
-            "env": {}
+            "env": {
+                "TEXINPUTS": ".:build:"
+            }
         },
         {
             "name": "latexmk_rconly",
             "command": "latexmk",
             "args": [
+                "-auxdir=build",
+                "-emulate-aux-dir",
                 "%DOC%"
             ],
-            "env": {}
+            "env": {
+                "TEXINPUTS": ".:build:"
+            }
         },
         {
             "name": "pdflatex",
@@ -238,6 +251,24 @@
         }
     ],
     "latex-workshop.latex.build.forceRecipeUsage": false,
+    "latex-workshop.latex.autoBuild.run": "onSave",
+    "latex-workshop.latex.recipe.default": "latexmk",
+    "latex-workshop.latex.outDir": "%DIR%",
+    "latex-workshop.latex.auxDir": "build",
+    "latex-workshop.view.pdf.viewer": "external",
+    "latex-workshop.view.pdf.external.viewer.command": "/Applications/Skim.app/Contents/SharedSupport/displayline",
+    "latex-workshop.view.pdf.external.viewer.args": [
+        "0",
+        "%PDF%"
+    ],
+    "latex-workshop.view.pdf.external.synctex.command": "/Applications/Skim.app/Contents/SharedSupport/displayline",
+    "latex-workshop.view.pdf.external.synctex.args": [
+        "-b",
+        "-g",
+        "%LINE%",
+        "%PDF%",
+        "%TEX%"
+    ],
     "editor.selectionHighlight": false,
     "latex-workshop.view.outline.commands": [],
     "latex-workshop.message.badbox.show": false,

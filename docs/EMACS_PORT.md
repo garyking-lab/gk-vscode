@@ -10,25 +10,22 @@ get committed, so all Macs pick them up.
 | Emacs feature | VS Code status |
 |---|---|
 | **outline-mode** (headings visible, bodies folded) | **Ported.** The `gk-outline` extension in this repo provides Emacs-style fold regions for LaTeX; `Option+Cmd+1/2/3` for overviews, `Option+Cmd+T` toggle, `Option+Cmd+O` solo, `Option+Cmd+A` open all |
-| AUCTeX build via latexmk | LaTeX Workshop already has a `latexmk` recipe (`Option+Cmd+Y` to pick recipes) |
+| AUCTeX build via latexmk | **Ported.** Default recipe is `latexmk -auxdir=build -emulate-aux-dir`, same as Emacs/`ltx` |
 | Spell checking (jinx) | Code Spell Checker + your custom dictionary, plus LTeX for grammar in LaTeX |
 | Markdown preview via pandoc | Built-in markdown preview covers most of this; the pandoc extension is installed for conversions |
 | R editing (ESS) | R extension + R Debugger installed |
 
 ## To port (in rough priority order)
 
-1. **latexmk into `build/` with aux-dir emulation.** In Emacs, latexmk runs
-   with `-auxdir=build -emulate-aux-dir` so `.aux`/`.log`/`.fdb` clutter goes
-   to `build/` while the PDF and `.synctex.gz` stay next to the `.tex` file
-   (which keeps Skim sync working). The repo's current latexmk recipe uses
-   LaTeX Workshop's `%OUTDIR%` instead. Port: add a recipe matching the Emacs
-   flags and make it the default.
+1. **latexmk into `build/` with aux-dir emulation.** **Done.** Same flags as
+   Emacs/`ltx`. VS Code, Emacs, and `ltx` share `build/*.aux` and the PDF
+   beside the `.tex`. For `\externaldocument` pairs, run `ltx` when the
+   partner file itself changed.
 
-2. **Skim as the PDF viewer with SyncTeX.** Emacs: forward search `C-c C-v`,
-   inverse search Shift+Cmd+click in Skim. Port: set
-   `latex-workshop.view.pdf.viewer` to external, wire Skim's `displayline`
-   for forward search, and configure Skim's Sync preferences to point back
-   at VS Code (`code --goto "%file:%line"`).
+2. **Skim as the PDF viewer with SyncTeX.** **Done** for forward search
+   (`Option+Cmd+J` / view). Inverse search (Shift+Cmd+click in Skim → VS
+   Code) still needs Skim → Sync → Preset: Custom, Command: `code`,
+   Arguments: `--goto %file:%line`.
 
 3. **Scroll without moving the cursor** (`Ctrl+Up` / `Ctrl+Down` in Emacs).
    Port: keybindings for `scrollLineUp` / `scrollLineDown`.

@@ -143,8 +143,8 @@ shortcut if it has one.
 |---|---|
 | `Option+Cmd+B` | Build the document (default recipe) |
 | `Option+Cmd+Y` | Pick a build recipe (yours, see above) |
-| `Option+Cmd+V` | View the PDF in a tab |
-| `Shift+Option+B` | Open the PDF in the external viewer (yours) |
+| `Option+Cmd+V` | View the PDF (Skim) |
+| `Shift+Option+B` | Open the PDF in Skim |
 | `Option+Cmd+J` | SyncTeX: jump from source to the spot in the PDF |
 | `Option+Cmd+C` | Clean auxiliary files |
 
@@ -157,9 +157,13 @@ shortcut if it has one.
 
 ## Notable settings already configured
 
-- **LaTeX**: 12 build recipes via LaTeX Workshop, including `latexmk`,
-  `xelatex`, `pdflatex+biber`, and knitr (`.Rnw`) compilation. `.tex` files
-  use bounded word wrap; bad-box warnings are hidden.
+- **LaTeX**: Default build is `latexmk` with aux/log in `build/` and the PDF
+  next to the `.tex` — the same layout as Emacs and `ltx`, so you can build
+  in VS Code, the terminal, or Emacs and they share one PDF/Skim window.
+  For papers with `\externaldocument` (a separate appendix), use `ltx` in
+  the terminal when you need the partner document rebuilt; VS Code will
+  then pick up those `.aux` files. `.tex` files use bounded word wrap;
+  bad-box warnings are hidden.
 - **Writing**: Grammarly on `.tex`, `.txt`, and README files (American
   English, most style/bias nags turned off); Code Spell Checker with your
   personal dictionary.
