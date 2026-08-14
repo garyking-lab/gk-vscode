@@ -83,6 +83,9 @@ while IFS= read -r ext; do
   code --install-extension "$ext" --force >/dev/null && echo "    $ext"
 done < "$REPO_DIR/vscode/extensions.txt"
 
+echo "==> Narrowing LaTeX Workshop error underlines (cite/ref key, not whole paragraph)"
+python3 "$REPO_DIR/scripts/patch-lw-diagnostics.py"
+
 echo
 echo "Done. If VS Code was running during install, quit and reopen it."
 echo "Backup of previous config: $BACKUP_DIR"

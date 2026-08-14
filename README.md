@@ -163,7 +163,9 @@ shortcut if it has one.
   For papers with `\externaldocument` (a separate appendix), use `ltx` in
   the terminal when you need the partner document rebuilt; VS Code will
   then pick up those `.aux` files. `.tex` files use bounded word wrap;
-  bad-box warnings are hidden.
+  bad-box warnings are hidden. Undefined citations/labels underline the
+  key only, not the whole paragraph. LTeX/Grammarly stay off `.tex`
+  (they treat a wrapped paragraph as one sentence).
 - **Writing**: Grammarly on `.tex`, `.txt`, and README files (American
   English, most style/bias nags turned off); Code Spell Checker with your
   personal dictionary.

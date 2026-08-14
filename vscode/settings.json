@@ -308,11 +308,14 @@
     "editor.suggest.selectionMode": "always",
     "editor.wrappingStrategy": "advanced",
     "workbench.colorTheme": "Visual Studio Dark",
+    "ltex.enabled": [
+        "markdown",
+        "html"
+    ],
     "grammarly.files.include": [
         "**/readme.md",
         "**/README.md",
-        "**/*.txt",
-        "**/*.tex"
+        "**/*.txt"
     ],
     "grammarly.config.suggestionCategories.fluency": "off",
     "grammarly.config.documentDialect": "american",
