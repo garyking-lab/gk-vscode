@@ -47,6 +47,7 @@ Or just tell the agent: *"capture my VS Code config and push it"*.
 | `extensions/gk.gk-outline/` | Our own tiny extension: Emacs outline-mode folding for LaTeX (see below) |
 | `install.sh` | Apply repo → this Mac |
 | `capture.sh` | Snapshot this Mac → repo |
+| `scripts/patch-lw-diagnostics.py` | Narrow LaTeX Workshop squiggles to the cite/ref key |
 | `docs/EMACS_PORT.md` | Roadmap for porting IQSS.emacs features to VS Code |
 
 ## Your custom keybindings
@@ -168,9 +169,17 @@ shortcut if it has one.
   bad-box warnings are hidden. Undefined citations/labels underline the
   key only, not the whole paragraph. LTeX/Grammarly stay off `.tex`
   (they treat a wrapped paragraph as one sentence).
-- **Writing**: Grammarly on `.tex`, `.txt`, and README files (American
-  English, most style/bias nags turned off); Code Spell Checker with your
-  personal dictionary.
+- **Typora**: `Shift+Option+Cmd+T` opens the current markdown or plain-text
+  file in Typora (same file on disk; save first). VS Code’s `Cmd+Shift+V`
+  is a read-only preview, not WYSIWYG. Typora itself is installed by
+  [gk-mac-setup](https://github.com/iqss-research/gk-mac-setup).
+- **Bibliography:** shared refs live in
+  [gkbibtex](https://github.com/iqss-research/gkbibtex) — see that README
+  (`\input{gkbib}`, `refs.bib`, Overleaf). Not configured here.
+- **Writing**: Grammarly on `.txt` and README files (American English,
+  most style/bias nags turned off) — **not** on `.tex`, where it underlines
+  whole paragraphs. LTeX is markdown/html only. Code Spell Checker uses
+  your personal dictionary on all of these.
 - **Suggestions**: quick-suggestions off by default, with the keybindings
   above to flip Copilot and dropdown suggestions on when wanted.
 - **R**: R language support and debugger extensions installed.

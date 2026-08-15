@@ -11,8 +11,8 @@ get committed, so all Macs pick them up.
 |---|---|
 | **outline-mode** (headings visible, bodies folded) | **Ported.** The `gk-outline` extension in this repo provides Emacs-style fold regions for LaTeX; `Option+Cmd+1/2/3` for overviews, `Option+Cmd+T` toggle, `Option+Cmd+O` solo, `Option+Cmd+A` open all |
 | AUCTeX build via latexmk | **Ported.** Default recipe is `latexmk -auxdir=build -emulate-aux-dir`, same as Emacs/`ltx` |
-| Spell checking (jinx) | Code Spell Checker + your custom dictionary, plus LTeX for grammar in LaTeX |
-| Markdown preview via pandoc | Built-in markdown preview covers most of this; the pandoc extension is installed for conversions |
+| Spell checking (jinx) | Code Spell Checker + your custom dictionary. LTeX/Grammarly stay off `.tex` (they mark whole wrapped paragraphs) |
+| Markdown preview via pandoc | Built-in `Cmd+Shift+V` preview; `Shift+Option+Cmd+T` opens the file in Typora |
 | R editing (ESS) | R extension + R Debugger installed |
 
 ## To port (in rough priority order)
