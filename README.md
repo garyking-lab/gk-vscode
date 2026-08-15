@@ -40,6 +40,7 @@ Or just tell the agent: *"capture my VS Code config and push it"*.
 |---|---|
 | `vscode/settings.json` | All user settings (editor behavior, LaTeX Workshop recipes and tools, Grammarly, spell checker, theme) |
 | `vscode/keybindings.json` | Custom keyboard shortcuts (see table below) |
+| `vscode/tasks.json` | User tasks (open current file in Typora) |
 | `vscode/snippets/` | Snippets — currently `q` → LaTeX ``\`\`...''`` quotes in .tex files |
 | `vscode/extensions.txt` | The full extension list, one ID per line |
 | `cspell/custom-dictionary-user.txt` | Personal spell-check dictionary (covariate, ignorability, Kosuke, ...) |
@@ -59,6 +60,7 @@ Or just tell the agent: *"capture my VS Code config and push it"*.
 | `Option+Cmd+H` | Toggle highlighting of other occurrences of the word under the cursor |
 | `Option+'` | Insert LaTeX quotation marks (`` `` ... '' ``) in .tex files |
 | `Cmd+Delete` | Delete to the beginning of the visual (wrapped) line, like Emacs — not the physical line |
+| `Shift+Option+Cmd+T` | Open the current markdown/text file in Typora |
 
 **Outline-mode style folding.** In `.tex` files this works exactly like
 Emacs outline-mode, via the small `gk-outline` extension that lives in this

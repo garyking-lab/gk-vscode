@@ -149,6 +149,14 @@
         ]
       }
     },
+    // Open the current file in Typora (Shift so it does not clash with
+    // Option+Cmd+T = toggle fold). Markdown and plain text only.
+    {
+      "key": "shift+alt+cmd+t",
+      "command": "workbench.action.tasks.runTask",
+      "args": "Open in Typora",
+      "when": "editorTextFocus && !editorReadonly && (editorLangId == markdown || editorLangId == plaintext)"
+    },
     // Cmd+Delete: delete to the beginning of the VISUAL (wrapped) line,
     // like Emacs visual-line-mode, instead of the physical line.
     {

@@ -22,6 +22,7 @@ fi
 echo "==> Capturing settings, keybindings, and snippets"
 cp "$CODE_USER/settings.json"    "$REPO_DIR/vscode/settings.json"
 cp "$CODE_USER/keybindings.json" "$REPO_DIR/vscode/keybindings.json"
+[ -f "$CODE_USER/tasks.json" ] && cp "$CODE_USER/tasks.json" "$REPO_DIR/vscode/tasks.json"
 mkdir -p "$REPO_DIR/vscode/snippets"
 cp "$CODE_USER"/snippets/*        "$REPO_DIR/vscode/snippets/" 2>/dev/null || true
 

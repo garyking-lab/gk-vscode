@@ -28,7 +28,7 @@ fi
 
 echo "==> Backing up current config to $BACKUP_DIR"
 mkdir -p "$BACKUP_DIR"
-for f in settings.json keybindings.json; do
+for f in settings.json keybindings.json tasks.json; do
   [ -f "$CODE_USER/$f" ] && cp "$CODE_USER/$f" "$BACKUP_DIR/"
 done
 [ -d "$CODE_USER/snippets" ] && cp -R "$CODE_USER/snippets" "$BACKUP_DIR/"
@@ -37,6 +37,7 @@ echo "==> Installing settings, keybindings, and snippets"
 mkdir -p "$CODE_USER/snippets"
 cp "$REPO_DIR/vscode/settings.json"    "$CODE_USER/settings.json"
 cp "$REPO_DIR/vscode/keybindings.json" "$CODE_USER/keybindings.json"
+cp "$REPO_DIR/vscode/tasks.json"       "$CODE_USER/tasks.json"
 cp "$REPO_DIR"/vscode/snippets/*       "$CODE_USER/snippets/"
 
 echo "==> Installing cSpell custom dictionary"
