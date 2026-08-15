@@ -97,9 +97,11 @@ automatically.
 The extension also styles heading lines like Emacs's `font-latex` faces so
 they stand out from body text: sections are larger, bold, and bright blue;
 subsections slightly smaller in a lighter blue; `\paragraph` headings bold
-italic purple. Colors adapt to light and dark themes. To tune them, edit
-`ensureDecos()` in `extensions/gk.gk-outline/extension.js` and re-run
-`install.sh`.
+italic purple. `\footnote{...}` (and `\footnotetext`) get a light warm wash
+over the whole command so the note is visible as a unit without dimming the
+text or hiding inner `\cite` / `\emph`. Colors adapt to light and dark
+themes. To tune them, edit `ensureDecos()` in
+`extensions/gk.gk-outline/extension.js` and re-run `install.sh`.
 
 ## Basic commands cheat sheet
 

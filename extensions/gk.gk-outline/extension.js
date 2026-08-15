@@ -183,9 +183,99 @@ function ensureDecos() {
             fontStyle: 'italic',
             light: { color: '#7a3e9d' },
             dark: { color: '#C586C0' }
+        }),
+        // Whole \footnote{...} / \footnotetext{...}: a warm wash so the
+        // note is visible as a unit. No foreground change — inner
+        // \cite / \emph stay highlighted, and the text stays readable.
+        footnote: makeDeco({
+            light: { backgroundColor: 'rgba(160, 110, 40, 0.12)' },
+            dark: { backgroundColor: 'rgba(201, 168, 96, 0.16)' }
         })
     };
     return DECOS;
+}
+
+function skipWs(text, i) {
+    while (i < text.length && /[ \t\n\r]/.test(text[i])) {
+        i++;
+    }
+    return i;
+}
+
+// Balanced { } or [ ], skipping \% escapes and % line comments.
+function matchDelim(text, start, open, close) {
+    if (text[start] !== open) {
+        return -1;
+    }
+    let depth = 0;
+    for (let i = start; i < text.length; i++) {
+        const c = text[i];
+        if (c === '\\' && i + 1 < text.length) {
+            i++;
+            continue;
+        }
+        if (c === '%') {
+            while (i < text.length && text[i] !== '\n') {
+                i++;
+            }
+            continue;
+        }
+        if (c === open) {
+            depth++;
+        } else if (c === close) {
+            depth--;
+            if (depth === 0) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
+
+function isOffsetInComment(doc, offset) {
+    const pos = doc.positionAt(offset);
+    const line = doc.lineAt(pos.line).text;
+    for (let i = 0; i < pos.character; i++) {
+        if (line[i] === '%' && (i === 0 || line[i - 1] !== '\\')) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Ranges covering \footnote[...]{...} and \footnotetext[...]{...},
+// including nested braces and optional [num].
+function footnoteRanges(doc) {
+    const text = doc.getText();
+    const re = /\\footnote(text)?\*?/g;
+    const ranges = [];
+    let m;
+    while ((m = re.exec(text))) {
+        if (isOffsetInComment(doc, m.index)) {
+            continue;
+        }
+        let i = skipWs(text, m.index + m[0].length);
+        if (text[i] === '[') {
+            const endOpt = matchDelim(text, i, '[', ']');
+            if (endOpt < 0) {
+                continue;
+            }
+            i = skipWs(text, endOpt + 1);
+        }
+        if (text[i] !== '{') {
+            continue;
+        }
+        const endArg = matchDelim(text, i, '{', '}');
+        if (endArg < 0) {
+            continue;
+        }
+        ranges.push(new vscode.Range(
+            doc.positionAt(m.index),
+            doc.positionAt(endArg + 1)
+        ));
+        re.lastIndex = endArg + 1;
+    }
+    return ranges;
 }
 
 function updateDecorations(editor) {
@@ -202,9 +292,10 @@ function updateDecorations(editor) {
             h.line, line.text.length
         ));
     }
-    for (const lvl of Object.keys(decos)) {
+    for (const lvl of ['0', '1', '2', '3', '4', '5']) {
         editor.setDecorations(decos[lvl], buckets[lvl]);
     }
+    editor.setDecorations(decos.footnote, footnoteRanges(editor.document));
 }
 
 function updateAllVisible() {
