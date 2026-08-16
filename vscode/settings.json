@@ -334,5 +334,7 @@
         "markdown",
         "html",
         "plaintext"
-    ]
+    ],
+    "chat.disableAIFeatures": true,
+    "claudeCode.preferredLocation": "panel"
 }

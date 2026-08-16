@@ -62,6 +62,24 @@ trying to do; open a fold for the keys and details.
 </table>
 </details>
 
+<details>
+<summary><strong>Claude</strong> — <code>Cmd+Esc</code> talk · <code>Cmd+Shift+Esc</code> full tab · not GitHub Copilot</summary>
+<p>This setup uses the <strong>Claude Code</strong> extension (<code>anthropic.claude-code</code>), not GitHub Copilot. Copilot is built into VS Code and cannot be uninstalled; this repo hides it (<code>chat.disableAIFeatures</code>) so the sparkles, Chat menu, and “sign in to GitHub Copilot” prompts go away. Reload the window after install if they are still there.</p>
+<p>First time: <code>Cmd+Shift+P</code>, type <code>Claude Code: Open</code>, and sign in with your Anthropic account when asked. After that:</p>
+<table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>Cmd+Esc</code></td><td>Open or focus Claude (panel at the bottom)</td></tr>
+<tr><td><code>Cmd+Esc</code> again</td><td>Leave Claude and return to the editor</td></tr>
+<tr><td><code>Cmd+Shift+Esc</code></td><td>Open Claude in a full editor tab</td></tr>
+<tr><td><code>Option+K</code></td><td>Attach the current file or selection (<code>@</code>-mention) while the editor is focused</td></tr>
+<tr><td>Activity bar sparkle / Claude icon</td><td>Same panel — click if you would rather not use the keys</td></tr>
+</tbody>
+</table>
+<p>Type a request in the Claude box and press <code>Enter</code>. Ask it to edit the open <code>.tex</code>, explain a compile error, or draft a paragraph. It can change files; read the diff it proposes and accept or reject. <code>Esc</code> closes popups the same as everywhere else.</p>
+<p>If Claude is missing, run <code>./install.sh</code> (it installs <code>anthropic.claude-code</code>) and reload VS Code.</p>
+</details>
+
 ## 2 · Everyday editing (any file)
 
 <details>
@@ -111,7 +129,7 @@ trying to do; open a fold for the keys and details.
 <tr><td><code>Option+Cmd+Q</code></td><td>Toggle the dropdown suggestion popup (off by default)</td></tr>
 <tr><td><code>Option+Cmd+H</code></td><td>Toggle highlight of other occurrences of the word</td></tr></tbody>
 </table>
-<p>Word wrap is on for every language. Inline (Copilot-style) suggestions are off.</p>
+<p>Word wrap is on for every language. Dropdown suggestions stay off until you press <code>Option+Cmd+Q</code>. Built-in Copilot / Chat is hidden (see Claude above).</p>
 </details>
 
 <details>
@@ -227,7 +245,7 @@ git diff</code></pre>
 <tr><td><code>vscode/keybindings.json</code></td><td>The shortcuts this repo adds or changes</td></tr>
 <tr><td><code>vscode/tasks.json</code></td><td>Open current file in Typora</td></tr>
 <tr><td><code>vscode/snippets/</code></td><td><code>q</code> → LaTeX quotation marks in <code>.tex</code></td></tr>
-<tr><td><code>vscode/extensions.txt</code></td><td>Extensions to install (not GitHub Copilot)</td></tr>
+<tr><td><code>vscode/extensions.txt</code></td><td>Extensions to install, including Claude Code — not GitHub Copilot</td></tr>
 <tr><td><code>cspell/custom-dictionary-user.txt</code></td><td>Personal dictionary</td></tr>
 <tr><td><code>extensions/gk.gk-outline/</code></td><td>Outline folding, heading/footnote style, join/reflow, Cmd+Q guard</td></tr>
 <tr><td><code>skim/Go to Source.applescript</code></td><td>Skim → VS Code (Scripts menu)</td></tr>
@@ -240,6 +258,6 @@ git diff</code></pre>
 <details>
 <summary><strong>What this repo changes in stock VS Code</strong> — for when something behaves differently than the docs say</summary>
 <p>Keys added or changed (all in <code>vscode/keybindings.json</code>): <code>Cmd+S</code> builds in <code>.tex</code>; <code>Cmd+Q</code> twice; <code>Cmd+Delete</code> to the wrapped-line start; <code>Ctrl+J</code> / <code>Ctrl+Shift+J</code> paragraph join/reflow; <code>Ctrl+Up/Down</code> scroll; <code>Option+Cmd+Q</code> / <code>H</code> toggles; <code>Option+Cmd+1 2 3 0 O A T</code> outline; <code>Option+Cmd+R</code> recipes; <code>Option+Cmd+V</code> Typora (markdown/text); <code>Option+'</code> quotes. <code>Option+Cmd+B</code>, <code>V</code>, <code>J</code>, <code>C</code>, <code>M</code>, <code>[</code>, <code>]</code> and the <code>Cmd+L</code> chords are LaTeX Workshop’s own.</p>
-<p>Settings (all in <code>vscode/settings.json</code>): word wrap on everywhere; quick suggestions, inline suggestions, and occurrence highlight off; sticky scroll (max 3 lines); word-level diffs; <code>build/</code> excluded from search; the Source Control icon does not flash a progress spinner; untrusted files open without asking; theme Visual Studio Dark, zoom 2. LaTeX Workshop: latexmk default, <code>build/</code> aux dir, PDF beside the <code>.tex</code>, Skim as viewer, bad-box warnings hidden.</p>
+<p>Settings (all in <code>vscode/settings.json</code>): word wrap on everywhere; quick suggestions, inline suggestions, and occurrence highlight off; built-in Copilot / Chat hidden (<code>chat.disableAIFeatures</code>); Claude Code opens in the panel; sticky scroll (max 3 lines); word-level diffs; <code>build/</code> excluded from search; the Source Control icon does not flash a progress spinner; untrusted files open without asking; theme Visual Studio Dark, zoom 2. LaTeX Workshop: latexmk default, <code>build/</code> aux dir, PDF beside the <code>.tex</code>, Skim as viewer, bad-box warnings hidden.</p>
 <p>Porting from IQSS.emacs: <a href="docs/EMACS_PORT.md"><code>docs/EMACS_PORT.md</code></a>.</p>
 </details>

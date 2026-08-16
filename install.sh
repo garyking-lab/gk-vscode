@@ -118,11 +118,13 @@ done < "$REPO_DIR/vscode/extensions.txt"
 # Remove them so every Mac ends up the same. Grammarly's editor SDK shut
 # down in Jan 2024 (the extension cannot work); LTeX became LTeX+.
 echo "==> Removing retired extensions"
-for ext in valentjn.vscode-ltex znck.grammarly; do
+for ext in valentjn.vscode-ltex znck.grammarly GitHub.copilot; do
   if code --list-extensions 2>/dev/null | grep -qx "$ext"; then
     code --uninstall-extension "$ext" >/dev/null 2>&1 && echo "    removed $ext"
   fi
 done
+# GitHub.copilot-chat is built into current VS Code and cannot be
+# uninstalled. chat.disableAIFeatures (in settings.json) hides it.
 
 echo "==> Narrowing LaTeX Workshop error underlines (cite/ref key, not whole paragraph)"
 python3 "$REPO_DIR/scripts/patch-lw-diagnostics.py"
