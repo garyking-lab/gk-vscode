@@ -76,10 +76,10 @@ collapsed.
 | `Option+Cmd+3` | Same, but section and subsection intro text stays open |
 | `Option+Cmd+A` | Open everything |
 | `Option+Cmd+T` | Toggle the body under the cursor open/closed |
-| `Option+Cmd+O` | Solo: overview plus the body under the cursor fully open |
+| `Option+Cmd+0` (or `O`) | Solo: fold every other section; keep the one under the cursor open |
 
 The everyday workflow: `Option+Cmd+1` for the skeleton, arrow to (or click)
-a heading, then `Option+Cmd+T` to open just that body — or `Option+Cmd+O`
+a heading, then `Option+Cmd+T` to open just that body — or `Option+Cmd+0`
 from anywhere to solo the part you're editing.
 
 In markdown and code files the same keys use VS Code's native fold levels

@@ -25,6 +25,10 @@
       {
         "command": "gkOutline.foldLevel3",
         "title": "GK Outline: Open to subsection bodies, fold deeper"
+      },
+      {
+        "command": "gkOutline.solo",
+        "title": "GK Outline: Solo the section under the cursor"
       }
     ]
   }

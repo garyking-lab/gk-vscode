@@ -125,29 +125,27 @@
       "command": "editor.toggleFold",
       "when": "editorTextFocus"
     },
-    // Solo the current section: collapse everything else, fully open this one
-    // ("o" for only). In .tex: Emacs overview plus the cursor's body open.
+    // Solo the current section: collapse every other heading body, leave
+    // this one open. 0 (next to 1/2/3) and O ("only") both work.
     {
-      "key": "alt+cmd+o",
-      "command": "runCommands",
-      "when": "editorTextFocus && editorLangId == latex",
-      "args": {
-        "commands": [
-          "gkOutline.foldLevel1",
-          "editor.unfoldRecursively"
-        ]
-      }
+      "key": "alt+cmd+0",
+      "command": "gkOutline.solo",
+      "when": "editorTextFocus && editorLangId == latex"
     },
     {
       "key": "alt+cmd+o",
-      "command": "runCommands",
-      "when": "editorTextFocus && editorLangId != latex",
-      "args": {
-        "commands": [
-          "editor.foldAllExcept",
-          "editor.unfoldRecursively"
-        ]
-      }
+      "command": "gkOutline.solo",
+      "when": "editorTextFocus && editorLangId == latex"
+    },
+    {
+      "key": "alt+cmd+0",
+      "command": "editor.foldAllExcept",
+      "when": "editorTextFocus && editorLangId != latex"
+    },
+    {
+      "key": "alt+cmd+o",
+      "command": "editor.foldAllExcept",
+      "when": "editorTextFocus && editorLangId != latex"
     },
     // Open the current file in Typora (Shift so it does not clash with
     // Option+Cmd+T = toggle fold). Markdown and plain text only.

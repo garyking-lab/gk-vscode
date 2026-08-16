@@ -135,6 +135,60 @@ async function applyLevel(threshold) {
     }
 }
 
+// Fold every heading body except the one that contains the cursor
+// (innermost Emacs-style region: heading → next heading of any level).
+async function soloCurrent() {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) {
+        return;
+    }
+    const doc = editor.document;
+    const st = computeStructure(doc);
+    const cursor = editor.selection.active.line;
+    const stop = st.endDocLine >= 0 ? st.endDocLine : doc.lineCount;
+
+    let currentLine = -1;
+    for (let k = 0; k < st.headings.length; k++) {
+        const start = st.headings[k].line;
+        const end = k + 1 < st.headings.length ? st.headings[k + 1].line : stop;
+        if (cursor >= start && cursor < end) {
+            currentLine = start;
+            break;
+        }
+    }
+    let currentIsPreamble = false;
+    if (currentLine < 0 && st.documentclassLine >= 0
+        && cursor >= st.documentclassLine
+        && (st.beginDocLine < 0 || cursor < st.beginDocLine)) {
+        currentIsPreamble = true;
+    }
+    let currentIsBeginDoc = false;
+    if (currentLine < 0 && st.beginDocLine >= 0) {
+        const firstH = st.headings.length ? st.headings[0].line : stop;
+        if (cursor >= st.beginDocLine && cursor < firstH) {
+            currentIsBeginDoc = true;
+        }
+    }
+
+    const fold = [];
+    const unfold = [];
+    for (const h of st.headings) {
+        (h.line === currentLine ? unfold : fold).push(h.line);
+    }
+    if (st.documentclassLine >= 0) {
+        (currentIsPreamble ? unfold : fold).push(st.documentclassLine);
+    }
+    if (st.beginDocLine >= 0) {
+        (currentIsBeginDoc ? unfold : fold).push(st.beginDocLine);
+    }
+    if (fold.length) {
+        await vscode.commands.executeCommand('editor.fold', { levels: 1, selectionLines: fold });
+    }
+    if (unfold.length) {
+        await vscode.commands.executeCommand('editor.unfold', { levels: 1, selectionLines: unfold });
+    }
+}
+
 // --- Heading decorations: Emacs font-latex-sectioning style ---
 // Per-level color/weight/size so headings stand out from body text.
 // The font-size is applied through the textDecoration escape hatch; values
@@ -311,6 +365,7 @@ function activate(context) {
         vscode.commands.registerCommand('gkOutline.foldLevel1', () => applyLevel(0)),
         vscode.commands.registerCommand('gkOutline.foldLevel2', () => applyLevel(HIERARCHY.indexOf('subsection'))),
         vscode.commands.registerCommand('gkOutline.foldLevel3', () => applyLevel(HIERARCHY.indexOf('subsubsection'))),
+        vscode.commands.registerCommand('gkOutline.solo', () => soloCurrent()),
         vscode.window.onDidChangeActiveTextEditor(updateDecorations),
         vscode.workspace.onDidChangeTextDocument(e => {
             if (e.document.languageId !== 'latex') {
