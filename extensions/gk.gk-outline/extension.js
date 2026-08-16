@@ -12,7 +12,7 @@
 const vscode = require('vscode');
 const { execFile } = require('child_process');
 
-const HIERARCHY = ['part', 'chapter', 'section', 'subsection', 'subsubsection', 'paragraph'];
+const HIERARCHY = ['part', 'chapter', 'section', 'subsection', 'subsubsection', 'paragraph', 'subparagraph'];
 const HEADING_RE = new RegExp('^\\s*\\\\(' + HIERARCHY.join('|') + ')\\*?\\s*[\\[{]');
 
 function computeStructure(doc) {
@@ -390,9 +390,9 @@ async function reflowParagraph() {
 
 const DISPLAYLINE = '/Applications/Skim.app/Contents/SharedSupport/displayline';
 
-// VS Code → Skim at the current source line (SyncTeX). Inverse is the
-// same chord in Skim (Option+Cmd+J → Scripts → Go to Source) or
-// Shift-Cmd-click; install.sh points both at the `code` CLI.
+// Optional command-palette SyncTeX. The Option+Cmd+J key uses LaTeX
+// Workshop's synctex (project PDF, works from \\input files). Inverse
+// is the same chord in Skim (Scripts → Go to Source) or Shift-Cmd-click.
 function syncToSkim() {
     const editor = vscode.window.activeTextEditor;
     if (!editor || editor.document.languageId !== 'latex') {
@@ -470,6 +470,11 @@ function ensureDecos() {
         }),
         5: makeDeco({ // paragraph
             fontWeight: 'bold',
+            fontStyle: 'italic',
+            light: { color: '#7a3e9d' },
+            dark: { color: '#C586C0' }
+        }),
+        6: makeDeco({ // subparagraph
             fontStyle: 'italic',
             light: { color: '#7a3e9d' },
             dark: { color: '#C586C0' }
@@ -574,7 +579,7 @@ function updateDecorations(editor) {
     }
     const decos = ensureDecos();
     const st = computeStructure(editor.document);
-    const buckets = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [] };
+    const buckets = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
     for (const h of st.headings) {
         const line = editor.document.lineAt(h.line);
         buckets[h.level].push(new vscode.Range(
@@ -582,7 +587,7 @@ function updateDecorations(editor) {
             h.line, line.text.length
         ));
     }
-    for (const lvl of ['0', '1', '2', '3', '4', '5']) {
+    for (const lvl of ['0', '1', '2', '3', '4', '5', '6']) {
         editor.setDecorations(decos[lvl], buckets[lvl]);
     }
     editor.setDecorations(decos.footnote, footnoteRanges(editor.document));

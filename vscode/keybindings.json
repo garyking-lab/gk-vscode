@@ -1,16 +1,12 @@
 // Place your key bindings in this file to override the defaultsauto[]
 [
+    // LaTeX family = Option+Cmd + letter: B build, V view, J jump, C clean
+    // (all LaTeX Workshop stock), plus R = pick a recipe.
+    // Option+Cmd+J is LaTeX Workshop SyncTeX (stock). It uses the project
+    // PDF, so it works from an \\input file, not only the root .tex.
     {
-        "key": "alt+cmd+y",
-        "command": "latex-workshop.recipes"
-    },
-    {
-        "key": "shift+alt+b",
-        "command": "latex-workshop.viewExternal"
-    },
-    {
-        "key": "alt+cmd+j",
-        "command": "gkOutline.syncToSkim",
+        "key": "alt+cmd+r",
+        "command": "latex-workshop.recipes",
         "when": "editorTextFocus && editorLangId == latex"
     },
     {
@@ -20,34 +16,6 @@
     {
         "key": "cmd+q",
         "command": "gkOutline.quitGuard"
-    },
-    {
-      "key": "alt+cmd+f",
-      "command": "toggle",
-      "when": "editorTextFocus",
-      "args": {
-        "id": "inlineSuggest",
-        "value": [
-          {
-            "editor.inlineSuggest.enabled": true,
-            "editor.inlineSuggest.suppressSuggestions": false,
-            "github.copilot.editor.enableAutoCompletions": true,
-            "editor.suggest.showInlineDetails": true,
-            "editor.inlayHints.enabled": "on",
-            "editor.suggestOnTriggerCharacters": true,
-            "editor.suggest.selectionMode": "always"
-          },
-          {
-            "editor.inlineSuggest.enabled": false,
-            "editor.inlineSuggest.suppressSuggestions": true,
-            "github.copilot.editor.enableAutoCompletions": false,
-            "editor.suggest.showInlineDetails": false,
-            "editor.inlayHints.enabled": "off",
-            "editor.suggestOnTriggerCharacters": false,
-            "editor.suggest.selectionMode": "never"
-          }
-        ]
-      }
     },
     {
       "key": "alt+cmd+q",
@@ -138,8 +106,8 @@
       "command": "editor.toggleFold",
       "when": "editorTextFocus"
     },
-    // Solo the current section: collapse every other heading body, leave
-    // this one open. 0 (next to 1/2/3) and O ("only") both work.
+    // Solo: collapse every other heading body, leave this one open.
+    // 0 (next to 1/2/3) and O ("only") both work.
     {
       "key": "alt+cmd+0",
       "command": "gkOutline.solo",
@@ -160,10 +128,11 @@
       "command": "editor.foldAllExcept",
       "when": "editorTextFocus && editorLangId != latex"
     },
-    // Open the current file in Typora (Shift so it does not clash with
-    // Option+Cmd+T = toggle fold). Markdown and plain text only.
+    // Open the current file in Typora. Same key as "view the PDF" in
+    // LaTeX: Option+Cmd+V = view this file in its external app.
+    // Markdown and plain text only.
     {
-      "key": "shift+alt+cmd+t",
+      "key": "alt+cmd+v",
       "command": "workbench.action.tasks.runTask",
       "args": "Open in Typora",
       "when": "editorTextFocus && !editorReadonly && (editorLangId == markdown || editorLangId == plaintext)"

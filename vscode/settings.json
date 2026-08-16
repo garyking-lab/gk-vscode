@@ -98,9 +98,15 @@
             "name": "biber",
             "command": "biber",
             "args": [
-                "%DOC%"
+                "--input-directory",
+                "%DIR%/build",
+                "--output-directory",
+                "%DIR%/build",
+                "%DOCFILE%"
             ],
-            "env": {}
+            "env": {
+                "TEXINPUTS": ".:build:"
+            }
         },
         {
             "name": "latexmk",
@@ -164,33 +170,42 @@
         },
         {
             "name": "pdflatex",
-            "command": "pdflatex",
+            "command": "/bin/sh",
             "args": [
-                "-synctex=1",
-                "-interaction=nonstopmode",
-                "-file-line-error",
-                "%DOC%"
+                "-c",
+                "mkdir -p \"$0/build\" && pdflatex -synctex=1 -interaction=nonstopmode -file-line-error -output-directory=\"$0/build\" \"$1.tex\"; st=$?; /bin/cp -f \"$0/build/$2.pdf\" \"$0/\"; /bin/cp -f \"$0/build/$2.synctex.gz\" \"$0/\" 2>/dev/null; exit $st",
+                "%DIR%",
+                "%DOC%",
+                "%DOCFILE%"
             ],
-            "env": {}
+            "env": {
+                "TEXINPUTS": ".:build:"
+            }
         },
         {
             "name": "xelatex",
-            "command": "xelatex",
+            "command": "/bin/sh",
             "args": [
-                "-synctex=1",
-                "-interaction=nonstopmode",
-                "-file-line-error",
-                "%DOC%"
+                "-c",
+                "mkdir -p \"$0/build\" && xelatex -synctex=1 -interaction=nonstopmode -file-line-error -output-directory=\"$0/build\" \"$1.tex\"; st=$?; /bin/cp -f \"$0/build/$2.pdf\" \"$0/\"; /bin/cp -f \"$0/build/$2.synctex.gz\" \"$0/\" 2>/dev/null; exit $st",
+                "%DIR%",
+                "%DOC%",
+                "%DOCFILE%"
             ],
-            "env": {}
+            "env": {
+                "TEXINPUTS": ".:build:"
+            }
         },
         {
             "name": "bibtex",
             "command": "bibtex",
             "args": [
-                "%DOCFILE%"
+                "%DIR%/build/%DOCFILE%"
             ],
-            "env": {}
+            "env": {
+                "BSTINPUTS": ".:build:",
+                "BIBINPUTS": ".:build:"
+            }
         },
         {
             "name": "rnw2tex",
@@ -272,6 +287,7 @@
     "latex-workshop.view.outline.commands": [],
     "latex-workshop.message.badbox.show": false,
     "git.openRepositoryInParentFolders": "always",
+    "git.showProgress": false,
     "cSpell.ignoreWords": [
         "logit"
     ],
@@ -297,12 +313,12 @@
         "section",
         "subsection",
         "subsubsection",
-        "paragraph"
+        "paragraph",
+        "subparagraph"
     ],
     "editor.occurrencesHighlight": "off",
-    "editor.inlineSuggest.enabled": true,
-    "editor.inlineSuggest.suppressSuggestions": false,
-    "github.copilot.editor.enableAutoCompletions": true,
+    "editor.inlineSuggest.enabled": false,
+    "editor.inlineSuggest.suppressSuggestions": true,
     "editor.quickSuggestions": {
         "comments": "off",
         "strings": "off",

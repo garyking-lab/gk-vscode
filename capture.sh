@@ -4,6 +4,9 @@
 # Run this after changing settings, keybindings, snippets, or extensions in
 # VS Code, then review with `git diff`, commit, and push. On your other Macs,
 # `git pull && ./install.sh` applies the update.
+#
+# This does not copy the gk-outline extension source or skim/Go to Source.applescript
+# (those live only in the repo; edit them here, not under ~/.vscode).
 
 set -euo pipefail
 

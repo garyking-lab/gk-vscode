@@ -32,7 +32,7 @@
       },
       {
         "command": "gkOutline.solo",
-        "title": "GK Outline: Solo the section under the cursor"
+        "title": "GK Outline: Solo the heading that contains the cursor"
       },
       {
         "command": "gkOutline.joinParagraph",

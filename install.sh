@@ -3,7 +3,7 @@
 #
 # What it does:
 #   1. Backs up your current VS Code user config (timestamped, in ~/.gk-vscode-backups)
-#   2. Copies settings.json, keybindings.json, and snippets into VS Code's user folder
+#   2. Copies settings.json, keybindings.json, tasks.json, and snippets into VS Code's user folder
 #   3. Installs the cSpell custom dictionary to ~/.cspell/
 #   4. Installs the local gk-outline extension
 #   5. Points Skim inverse search at VS Code and binds Option+Cmd+J
