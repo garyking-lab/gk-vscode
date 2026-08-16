@@ -14,7 +14,9 @@
     "onCommand:gkOutline.joinParagraph",
     "onCommand:gkOutline.reflowParagraph",
     "onCommand:gkOutline.syncToSkim",
-    "onCommand:gkOutline.quitGuard"
+    "onCommand:gkOutline.quitGuard",
+    "onCommand:gkOutline.closeGuard",
+    "onStartupFinished"
   ],
   "contributes": {
     "commands": [
@@ -49,6 +51,10 @@
       {
         "command": "gkOutline.quitGuard",
         "title": "GK Outline: Quit VS Code (press twice)"
+      },
+      {
+        "command": "gkOutline.closeGuard",
+        "title": "GK Outline: Close editor, or window if pressed twice"
       }
     ]
   }

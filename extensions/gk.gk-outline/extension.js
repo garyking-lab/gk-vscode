@@ -425,6 +425,27 @@ function quitGuard() {
     vscode.window.setStatusBarMessage('Press Cmd+Q again to quit', 1500);
 }
 
+let lastCloseWindowAt = 0;
+function closeGuard() {
+    const hasTabs = vscode.window.tabGroups.all.some(g => g.tabs.length > 0);
+    if (hasTabs) {
+        vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+        return;
+    }
+    if (vscode.window.tabGroups.all.length > 1) {
+        vscode.commands.executeCommand('workbench.action.closeGroup');
+        return;
+    }
+    const now = Date.now();
+    if (now - lastCloseWindowAt < 1500) {
+        lastCloseWindowAt = 0;
+        vscode.commands.executeCommand('workbench.action.closeWindow');
+        return;
+    }
+    lastCloseWindowAt = now;
+    vscode.window.setStatusBarMessage('Press Cmd+W again to close the window', 1500);
+}
+
 // --- Heading decorations: Emacs font-latex-sectioning style ---
 // Per-level color/weight/size so headings stand out from body text.
 // The font-size is applied through the textDecoration escape hatch; values
@@ -611,6 +632,7 @@ function activate(context) {
         vscode.commands.registerCommand('gkOutline.reflowParagraph', () => reflowParagraph()),
         vscode.commands.registerCommand('gkOutline.syncToSkim', () => syncToSkim()),
         vscode.commands.registerCommand('gkOutline.quitGuard', () => quitGuard()),
+        vscode.commands.registerCommand('gkOutline.closeGuard', () => closeGuard()),
         vscode.window.onDidChangeActiveTextEditor(updateDecorations),
         vscode.workspace.onDidChangeTextDocument(e => {
             if (e.document.languageId !== 'latex') {

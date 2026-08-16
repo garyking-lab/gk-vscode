@@ -11,6 +11,7 @@ and sometimes in `extensions/gk.gk-outline/`, `install.sh`, or `skim/`.
 | AUCTeX / latexmk | **Ported.** Default recipe `latexmk` (`-auxdir=build -emulate-aux-dir`). `Cmd+S` auto-builds; `Option+Cmd+B` saves all then builds. One-shot `pdflatex` / `xelatex` also use `build/` and copy the PDF back — they are not `ltx`. |
 | Skim SyncTeX | **Ported.** `Option+Cmd+J` is Workshop SyncTeX (project PDF, works from `\input` files). In Skim, the same chord or Shift-Cmd-click. `install.sh` writes Skim’s editor and shortcut. Restart Skim after install. |
 | Cmd+Q guard | **Ported.** Twice within 1.5s. |
+| Cmd+W guard | **Ported.** Closes the file; twice within 1.5s to close the window if nothing is open. |
 | Scroll without moving cursor | **Ported.** `Ctrl+Up` / `Ctrl+Down`. |
 | Word-level diffs | **Ported.** `diffEditor.diffAlgorithm` = `advanced`; wraps. |
 | Unfill / fill | **Ported.** `Ctrl+J` join; `Ctrl+Shift+J` reflow to the current view. LaTeX heading lines are never included. |

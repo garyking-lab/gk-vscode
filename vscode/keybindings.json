@@ -18,6 +18,18 @@
         "command": "gkOutline.quitGuard"
     },
     {
+        "key": "cmd+w",
+        "command": "-workbench.action.closeWindow"
+    },
+    {
+        "key": "cmd+w",
+        "command": "-workbench.action.closeActiveEditor"
+    },
+    {
+        "key": "cmd+w",
+        "command": "gkOutline.closeGuard"
+    },
+    {
       "key": "alt+cmd+q",
       "command": "toggle",
       "when": "editorTextFocus",
