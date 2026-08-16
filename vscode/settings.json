@@ -285,6 +285,13 @@
         }
     },
     "editor.wordWrap": "on",
+    "editor.stickyScroll.enabled": true,
+    "editor.stickyScroll.maxLineCount": 3,
+    "diffEditor.wordWrap": "on",
+    "diffEditor.diffAlgorithm": "advanced",
+    "search.exclude": {
+        "**/build": true
+    },
     "latex-workshop.view.outline.sections": [
         "part",
         "chapter",

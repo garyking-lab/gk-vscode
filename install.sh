@@ -78,6 +78,20 @@ else:
     print("    extensions.json not present yet; VS Code will pick up the folder on first launch")
 PYEOF
 
+echo "==> Pointing Skim inverse search at VS Code (Shift-Cmd-click in the PDF)"
+CODE_BIN="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+if [ ! -x "$CODE_BIN" ]; then
+  CODE_BIN="$(command -v code 2>/dev/null || true)"
+fi
+if [ -x "$CODE_BIN" ] && [ -d /Applications/Skim.app ]; then
+  defaults write net.sourceforge.skim-app.skim SKTeXEditorPreset -string "Custom"
+  defaults write net.sourceforge.skim-app.skim SKTeXEditorCommand -string "$CODE_BIN"
+  defaults write net.sourceforge.skim-app.skim SKTeXEditorArguments -string '-r -g %file:%line'
+  echo "    Skim → $CODE_BIN  (restart Skim if it is already open)"
+else
+  echo "    skipped (need Skim.app and the VS Code 'code' CLI)"
+fi
+
 echo "==> Installing extensions"
 while IFS= read -r ext; do
   [ -z "$ext" ] && continue

@@ -45,7 +45,7 @@ Or just tell the agent: *"capture my VS Code config and push it"*.
 | `vscode/extensions.txt` | The full extension list, one ID per line |
 | `cspell/custom-dictionary-user.txt` | Personal spell-check dictionary (covariate, ignorability, Kosuke, ...) |
 | `extensions/gk.gk-outline/` | Our own tiny extension: Emacs outline-mode folding for LaTeX (see below) |
-| `install.sh` | Apply repo → this Mac |
+| `install.sh` | Apply repo → this Mac (also points Skim inverse search at VS Code) |
 | `capture.sh` | Snapshot this Mac → repo |
 | `scripts/patch-lw-diagnostics.py` | Narrow LaTeX Workshop squiggles to the cite/ref key |
 | `docs/EMACS_PORT.md` | Roadmap for porting IQSS.emacs features to VS Code |
@@ -61,6 +61,8 @@ Or just tell the agent: *"capture my VS Code config and push it"*.
 | `Option+Cmd+H` | Toggle highlighting of other occurrences of the word under the cursor |
 | `Option+'` | Insert LaTeX quotation marks (`` `` ... '' ``) in .tex files |
 | `Cmd+Delete` | Delete to the beginning of the visual (wrapped) line, like Emacs — not the physical line |
+| `Ctrl+J` | Join the paragraph under the cursor into one wrapping line |
+| `Ctrl+Up` / `Ctrl+Down` | Scroll the view without moving the cursor (Emacs) |
 | `Shift+Option+Cmd+T` | Open the current markdown/text file in Typora |
 
 **Outline-mode style folding.** In `.tex` files this works exactly like
@@ -140,7 +142,7 @@ shortcut if it has one.
 |---|---|
 | `Cmd+F` | Find in this file |
 | `Cmd+Option+F` | Find and replace in this file |
-| `Cmd+Shift+F` | Search across all files in the folder |
+| `Cmd+Shift+F` | Search across all files in the folder (`build/` is excluded) |
 
 **LaTeX (LaTeX Workshop)**
 
@@ -151,6 +153,7 @@ shortcut if it has one.
 | `Option+Cmd+V` | View the PDF (Skim) |
 | `Shift+Option+B` | Open the PDF in Skim |
 | `Option+Cmd+J` | SyncTeX: jump from source to the spot in the PDF |
+| Shift-Cmd-click in Skim | SyncTeX back: open that line in VS Code |
 | `Option+Cmd+C` | Clean auxiliary files |
 
 **Terminal and git**
@@ -170,7 +173,13 @@ shortcut if it has one.
   then pick up those `.aux` files. `.tex` files use bounded word wrap;
   bad-box warnings are hidden. Undefined citations/labels underline the
   key only, not the whole paragraph. LTeX/Grammarly stay off `.tex`
-  (they treat a wrapped paragraph as one sentence).
+  (they treat a wrapped paragraph as one sentence). Shift-Cmd-click in
+  Skim jumps to that line in VS Code (`install.sh` sets Skim’s Sync
+  editor). `build/` is excluded from search.
+- **Sticky scroll**: the current section heading stays pinned at the top
+  (at most 3 lines, so a deep LaTeX nest does not eat the window).
+- **Diffs**: the built-in diff editor wraps and uses the advanced
+  (word-level) algorithm, so a changed word in a long paragraph is visible.
 - **Typora**: `Shift+Option+Cmd+T` opens the current markdown or plain-text
   file in Typora (same file on disk; save first). VS Code’s `Cmd+Shift+V`
   is a read-only preview, not WYSIWYG. Typora itself is installed by

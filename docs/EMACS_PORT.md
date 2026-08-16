@@ -11,42 +11,29 @@ get committed, so all Macs pick them up.
 |---|---|
 | **outline-mode** (headings visible, bodies folded) | **Ported.** The `gk-outline` extension in this repo provides Emacs-style fold regions for LaTeX; `Option+Cmd+1/2/3` for overviews, `Option+Cmd+T` toggle, `Option+Cmd+0` (or `O`) solo, `Option+Cmd+A` open all |
 | AUCTeX build via latexmk | **Ported.** Default recipe is `latexmk -auxdir=build -emulate-aux-dir`, same as Emacs/`ltx` |
+| Skim SyncTeX (forward + click-back) | **Ported.** `Option+Cmd+J` source→PDF; Shift-Cmd-click in Skim → VS Code. `install.sh` writes Skim’s Sync editor. Restart Skim after install. Replaces Emacs click-back (Skim stores one target). |
+| Scroll without moving the cursor | **Ported.** `Ctrl+Up` / `Ctrl+Down` (`scrollLineUp` / `scrollLineDown`). If a new Mac steals the keys, turn off Mission Control’s Ctrl+Up/Down shortcuts. |
+| Word-level diffs (magit refined) | **Ported.** `diffEditor.diffAlgorithm` is `advanced`; the diff editor wraps. |
+| Join / unfill paragraph | **Ported.** `Ctrl+J` joins the blank-line paragraph (or a multi-line selection) into one wrapping line. |
 | Spell checking (jinx) | Code Spell Checker + your custom dictionary. LTeX/Grammarly stay off `.tex` (they mark whole wrapped paragraphs) |
 | Markdown preview via pandoc | Built-in `Cmd+Shift+V` preview; `Shift+Option+Cmd+T` opens the file in Typora |
 | R editing (ESS) | R extension + R Debugger installed |
 
-## To port (in rough priority order)
+## Still open (in rough priority order)
 
-1. **latexmk into `build/` with aux-dir emulation.** **Done.** Same flags as
-   Emacs/`ltx`. VS Code, Emacs, and `ltx` share `build/*.aux` and the PDF
-   beside the `.tex`. For `\externaldocument` pairs, run `ltx` when the
-   partner file itself changed.
+1. **`ltx` as a VS Code task.** Workshop’s recipe toast is generic; `ltx`
+   already does xr partners, a warning summary, and aux recovery. A task
+   (e.g. `Cmd+Shift+B`) would run it without leaving the editor. For
+   `\externaldocument` pairs, use `ltx` in the terminal until this exists.
 
-2. **Skim as the PDF viewer with SyncTeX.** **Done** for forward search
-   (`Option+Cmd+J` / view). Inverse search (Shift+Cmd+click in Skim → VS
-   Code) still needs Skim → Sync → Preset: Custom, Command: `code`,
-   Arguments: `--goto %file:%line`.
+2. **Cmd+Q guard.** Emacs ignores `Cmd+Q` so a slip doesn't quit with
+   unsaved work. VS Code hot-exit already keeps unsaved buffers; this may
+   need nothing. Optional: require a double press to quit.
 
-3. **Scroll without moving the cursor** (`Ctrl+Up` / `Ctrl+Down` in Emacs).
-   Port: keybindings for `scrollLineUp` / `scrollLineDown`.
-
-4. **Word-level diffs** (magit's refined diffs — much easier to read for
-   prose and LaTeX). Port: `diffEditor.wordWrap` + `git.diffEditor` word-diff
-   settings, or GitLens.
-
-5. **Cmd+Q guard.** Emacs ignores `Cmd+Q` so a slip doesn't quit with unsaved
-   work. VS Code: hot exit is on by default (unsaved work survives quit), so
-   this may need nothing; alternatively rebind `Cmd+Q` to require a double
-   press (`workbench.action.quit` tweak).
-
-6. **Window size/placement on launch** (Emacs opens at a comfortable size,
-   top-right, shrinking on the laptop screen). VS Code:
-   `window.newWindowDimensions` and `window.restoreWindows` get most of the
-   way there.
-
-7. **`ltx` wrapper integration.** Your terminal `ltx` command (xr
-   auto-discovery, warning summaries) can be exposed inside VS Code as a
-   Task (`Cmd+Shift+B`) so you can run it without leaving the editor.
+3. **Window size/placement on launch.** Emacs opens at a comfortable size,
+   top-right, shrinking on the laptop screen. VS Code:
+   `window.newWindowDimensions` and `window.restoreWindows` get most of
+   the way there.
 
 ## How we'll work
 

@@ -155,6 +155,24 @@
       "args": "Open in Typora",
       "when": "editorTextFocus && !editorReadonly && (editorLangId == markdown || editorLangId == plaintext)"
     },
+    // Join the blank-line paragraph under the cursor (or the selection
+    // if it already spans lines). Stock Join Lines only joins two lines.
+    {
+      "key": "ctrl+j",
+      "command": "gkOutline.joinParagraph",
+      "when": "editorTextFocus && !editorReadonly"
+    },
+    // Scroll the view without moving the cursor (Emacs C-up / C-down).
+    {
+      "key": "ctrl+up",
+      "command": "scrollLineUp",
+      "when": "editorTextFocus"
+    },
+    {
+      "key": "ctrl+down",
+      "command": "scrollLineDown",
+      "when": "editorTextFocus"
+    },
     // Cmd+Delete: delete to the beginning of the VISUAL (wrapped) line,
     // like Emacs visual-line-mode, instead of the physical line.
     {

@@ -189,6 +189,57 @@ async function soloCurrent() {
     }
 }
 
+// Join a blank-line-delimited paragraph into one wrapping line.
+// If the selection already spans lines, join that instead (like Join Lines
+// for a selected block). Ctrl+J is bound to this.
+async function joinParagraph() {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) {
+        return;
+    }
+    const doc = editor.document;
+    const sel = editor.selection;
+    let startLine;
+    let endLine;
+    if (!sel.isEmpty && sel.start.line !== sel.end.line) {
+        startLine = sel.start.line;
+        endLine = sel.end.line;
+        if (sel.end.character === 0) {
+            endLine -= 1;
+        }
+    } else {
+        const line = sel.active.line;
+        if (doc.lineAt(line).text.trim() === '') {
+            return;
+        }
+        startLine = line;
+        endLine = line;
+        while (startLine > 0 && doc.lineAt(startLine - 1).text.trim() !== '') {
+            startLine--;
+        }
+        while (endLine < doc.lineCount - 1 && doc.lineAt(endLine + 1).text.trim() !== '') {
+            endLine++;
+        }
+    }
+    if (endLine <= startLine) {
+        return;
+    }
+    const indent = (doc.lineAt(startLine).text.match(/^\s*/) || [''])[0];
+    const parts = [];
+    for (let i = startLine; i <= endLine; i++) {
+        const t = doc.lineAt(i).text.trim();
+        if (t) {
+            parts.push(t);
+        }
+    }
+    const joined = indent + parts.join(' ');
+    const range = new vscode.Range(
+        startLine, 0,
+        endLine, doc.lineAt(endLine).text.length
+    );
+    await editor.edit(e => e.replace(range, joined));
+}
+
 // --- Heading decorations: Emacs font-latex-sectioning style ---
 // Per-level color/weight/size so headings stand out from body text.
 // The font-size is applied through the textDecoration escape hatch; values
@@ -366,6 +417,7 @@ function activate(context) {
         vscode.commands.registerCommand('gkOutline.foldLevel2', () => applyLevel(HIERARCHY.indexOf('subsection'))),
         vscode.commands.registerCommand('gkOutline.foldLevel3', () => applyLevel(HIERARCHY.indexOf('subsubsection'))),
         vscode.commands.registerCommand('gkOutline.solo', () => soloCurrent()),
+        vscode.commands.registerCommand('gkOutline.joinParagraph', () => joinParagraph()),
         vscode.window.onDidChangeActiveTextEditor(updateDecorations),
         vscode.workspace.onDidChangeTextDocument(e => {
             if (e.document.languageId !== 'latex') {
