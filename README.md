@@ -30,7 +30,7 @@ trying to do; open a fold for the keys and details.
              │                                │          │
              └────────────────────────────────┴──────────┘
              Status bar (errors, words, line, LaTeX, …)</code></pre>
-<p><code>Cmd+B</code> shows or hides the sidebar. Far-left icons: files, search, git, extensions, LaTeX Workshop, R. <code>Cmd+=</code> / <code>Cmd+-</code> zoom the whole window; <code>Cmd+,</code> opens Settings; <code>Cmd+K Cmd+S</code> lists every shortcut.</p>
+<p><code>Cmd+B</code> shows or hides the sidebar. Far-left icons: files, search, git, extensions, LaTeX Workshop, R. <code>Cmd+=</code> / <code>Cmd+-</code> zoom the whole window; <code>Cmd+,</code> opens Settings; <code>Cmd+K Cmd+S</code> lists every shortcut. The window follows the Mac: Light in daylight, Dark in the evening (<code>appearance light</code> / <code>dark</code> / <code>auto</code>, or System Settings → Appearance). To pick different colors, change <code>preferredLightColorTheme</code> and <code>preferredDarkColorTheme</code> in Settings.</p>
 <details>
 <summary>Status bar (bottom strip)</summary>
 <table>
@@ -63,20 +63,21 @@ trying to do; open a fold for the keys and details.
 </details>
 
 <details>
-<summary><strong>Claude</strong> — <code>Cmd+Esc</code> talk · <code>Cmd+Shift+Esc</code> full tab · not GitHub Copilot</summary>
+<summary><strong>Claude</strong> — orange spark · <code>Cmd+Shift+Esc</code> new tab · not GitHub Copilot</summary>
 <p>This setup uses the <strong>Claude Code</strong> extension (<code>anthropic.claude-code</code>), not GitHub Copilot. Copilot is built into VS Code and cannot be uninstalled; this repo hides it (<code>chat.disableAIFeatures</code>) so the sparkles, Chat menu, and “sign in to GitHub Copilot” prompts go away. Reload the window after install if they are still there.</p>
-<p>First time: <code>Cmd+Shift+P</code>, type <code>Claude Code: Open</code>, and sign in with your Anthropic account when asked. After that:</p>
+<p>First time: click the orange spark in the <strong>top-right of the editor</strong> (a file must be open), or <code>Cmd+Shift+P</code> and run <code>Claude Code: Open</code>. Sign in with your Anthropic account when asked. After that:</p>
 <table>
-<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<thead><tr><th>Key or click</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>Cmd+Esc</code></td><td>Open or focus Claude (panel at the bottom)</td></tr>
-<tr><td><code>Cmd+Esc</code> again</td><td>Leave Claude and return to the editor</td></tr>
-<tr><td><code>Cmd+Shift+Esc</code></td><td>Open Claude in a full editor tab</td></tr>
-<tr><td><code>Option+K</code></td><td>Attach the current file or selection (<code>@</code>-mention) while the editor is focused</td></tr>
-<tr><td>Activity bar sparkle / Claude icon</td><td>Same panel — click if you would rather not use the keys</td></tr>
+<tr><td>Orange spark, top-right of the editor</td><td>Open Claude (the usual way)</td></tr>
+<tr><td><code>Cmd+Shift+Esc</code></td><td>Open Claude in a new editor tab (often to the side of the file)</td></tr>
+<tr><td>Spark in the left activity bar</td><td>List past conversations; click one to open it</td></tr>
+<tr><td><code>Option+K</code></td><td>Attach the current file or selection (<code>@</code>-mention)</td></tr>
+<tr><td><code>Cmd+Esc</code></td><td>Jump between the file and Claude’s input — <em>only after</em> you free the key (below)</td></tr>
 </tbody>
 </table>
-<p>Type a request in the Claude box and press <code>Enter</code>. Ask it to edit the open <code>.tex</code>, explain a compile error, or draft a paragraph. It can change files; read the diff it proposes and accept or reject. <code>Esc</code> closes popups the same as everywhere else.</p>
+<p>Type a request and press <code>Enter</code>. Ask it to edit the open <code>.tex</code>, explain a compile error, or draft a paragraph. It can change files; read the diff it proposes and accept or reject.</p>
+<p><code>Cmd+Esc</code> doing nothing is not a broken install. Current macOS binds that combo to <strong>Game Overlay</strong> (under Keyboard Shortcuts → Mission Control, not Game Controllers) and swallows the key before VS Code sees it. On this Mac that shortcut is turned off so Claude can use <code>Cmd+Esc</code>: it focuses Claude’s input, and <code>Cmd+Esc</code> again returns to the file. You do not need that key; the orange spark and <code>Cmd+Shift+Esc</code> are enough.</p>
 <p>If Claude is missing, run <code>./install.sh</code> (it installs <code>anthropic.claude-code</code>) and reload VS Code.</p>
 </details>
 
@@ -258,6 +259,6 @@ git diff</code></pre>
 <details>
 <summary><strong>What this repo changes in stock VS Code</strong> — for when something behaves differently than the docs say</summary>
 <p>Keys added or changed (all in <code>vscode/keybindings.json</code>): <code>Cmd+S</code> builds in <code>.tex</code>; <code>Cmd+Q</code> twice; <code>Cmd+Delete</code> to the wrapped-line start; <code>Ctrl+J</code> / <code>Ctrl+Shift+J</code> paragraph join/reflow; <code>Ctrl+Up/Down</code> scroll; <code>Option+Cmd+Q</code> / <code>H</code> toggles; <code>Option+Cmd+1 2 3 0 O A T</code> outline; <code>Option+Cmd+R</code> recipes; <code>Option+Cmd+V</code> Typora (markdown/text); <code>Option+'</code> quotes. <code>Option+Cmd+B</code>, <code>V</code>, <code>J</code>, <code>C</code>, <code>M</code>, <code>[</code>, <code>]</code> and the <code>Cmd+L</code> chords are LaTeX Workshop’s own.</p>
-<p>Settings (all in <code>vscode/settings.json</code>): word wrap on everywhere; quick suggestions, inline suggestions, and occurrence highlight off; built-in Copilot / Chat hidden (<code>chat.disableAIFeatures</code>); Claude Code opens in the panel; sticky scroll (max 3 lines); word-level diffs; <code>build/</code> excluded from search; the Source Control icon does not flash a progress spinner; untrusted files open without asking; theme Visual Studio Dark, zoom 2. LaTeX Workshop: latexmk default, <code>build/</code> aux dir, PDF beside the <code>.tex</code>, Skim as viewer, bad-box warnings hidden.</p>
+<p>Settings (all in <code>vscode/settings.json</code>): word wrap on everywhere; quick suggestions, inline suggestions, and occurrence highlight off; built-in Copilot / Chat hidden (<code>chat.disableAIFeatures</code>); Claude Code prefers a new editor tab (<code>claudeCode.preferredLocation</code>); sticky scroll (max 3 lines); word-level diffs; <code>build/</code> excluded from search; the Source Control icon does not flash a progress spinner; untrusted files open without asking; theme follows the Mac (Visual Studio Light / Dark); zoom 2. LaTeX Workshop: latexmk default, <code>build/</code> aux dir, PDF beside the <code>.tex</code>, Skim as viewer, bad-box warnings hidden.</p>
 <p>Porting from IQSS.emacs: <a href="docs/EMACS_PORT.md"><code>docs/EMACS_PORT.md</code></a>.</p>
 </details>
