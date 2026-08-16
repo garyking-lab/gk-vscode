@@ -45,7 +45,8 @@ Or just tell the agent: *"capture my VS Code config and push it"*.
 | `vscode/extensions.txt` | The full extension list, one ID per line |
 | `cspell/custom-dictionary-user.txt` | Personal spell-check dictionary (covariate, ignorability, Kosuke, ...) |
 | `extensions/gk.gk-outline/` | Our extension: Emacs-style LaTeX folding, heading/footnote styling, join/reflow, Skim forward sync, Cmd+Q guard |
-| `install.sh` | Apply repo → this Mac (also points Skim inverse search at VS Code) |
+| `skim/Go to Source.applescript` | Skim Scripts-menu command for inverse SyncTeX (PDF → VS Code) |
+| `install.sh` | Apply repo → this Mac (Skim inverse search + Option+Cmd+J in Skim) |
 | `capture.sh` | Snapshot this Mac → repo |
 | `scripts/patch-lw-diagnostics.py` | Narrow LaTeX Workshop squiggles to the cite/ref key |
 | `docs/EMACS_PORT.md` | Roadmap for porting IQSS.emacs features to VS Code |
@@ -65,6 +66,7 @@ Or just tell the agent: *"capture my VS Code config and push it"*.
 | `Ctrl+Shift+J` | Reflow: hard-wrap that paragraph where it currently wraps on screen |
 | `Ctrl+Up` / `Ctrl+Down` | Scroll the view without moving the cursor (Emacs) |
 | `Cmd+Q` | Quit only if pressed twice within 1.5s (status bar prompt) |
+| `Option+Cmd+J` | SyncTeX both ways: VS Code → that spot in Skim, or Skim → that line in VS Code |
 | `Shift+Option+Cmd+T` | Open the current markdown/text file in Typora |
 
 **Outline-mode style folding.** In `.tex` files this works exactly like
@@ -118,10 +120,13 @@ heading. `Ctrl+J` makes one long line (visual wrap does the rest).
 `.tex` files wrap to the viewport (`editor.wordWrap` is `on`), same as
 other languages.
 
-**Skim line sync (both directions).** `Option+Cmd+J` jumps from the
-cursor in the `.tex` to that spot in the PDF. Shift-Cmd-click in Skim
-opens that exact source line in VS Code. `install.sh` points Skim’s Sync
-editor at the `code` CLI; **quit and reopen Skim** after install or the
+**Skim line sync (both directions).** `Option+Cmd+J` is the same chord
+both ways: in VS Code it jumps from the cursor to that spot in the PDF;
+in Skim it jumps from the current PDF location back to that `.tex` line
+(Scripts → Go to Source — Skim has no built-in Sync menu item).
+Shift-Cmd-click in Skim still does the same inverse search. `install.sh`
+points Skim’s Sync editor at the `code` CLI, installs that script, and
+binds the shortcut; **quit and reopen Skim** after install or the
 click-back still goes to Emacs. Skim stores only one inverse-search
 target. The PDF must already be built (latexmk is run with SyncTeX).
 
@@ -172,8 +177,8 @@ shortcut if it has one.
 | `Option+Cmd+Y` | Pick a build recipe (yours, see above) |
 | `Option+Cmd+V` | View the PDF (Skim) |
 | `Shift+Option+B` | Open the PDF in Skim |
-| `Option+Cmd+J` | SyncTeX: jump from this source line to the matching spot in Skim |
-| Shift-Cmd-click in Skim | SyncTeX back: open that exact line in VS Code |
+| `Option+Cmd+J` | SyncTeX both ways: VS Code → that spot in Skim, or Skim → that line in VS Code |
+| Shift-Cmd-click in Skim | Same inverse search as `Option+Cmd+J` in Skim |
 | `Option+Cmd+C` | Clean auxiliary files |
 
 **Terminal and git**
@@ -194,9 +199,9 @@ shortcut if it has one.
   (same as other languages). Bad-box warnings are hidden. Undefined
   citations/labels underline the key only, not the whole paragraph.
   LTeX/Grammarly stay off `.tex` (they treat a wrapped paragraph as one
-  sentence). `build/` is excluded from search. Shift-Cmd-click in Skim
-  jumps to that line in VS Code (`install.sh` sets Skim’s Sync editor;
-  restart Skim after install).
+  sentence). `build/` is excluded from search. `Option+Cmd+J` in Skim
+  (or Shift-Cmd-click) jumps to that line in VS Code (`install.sh` sets
+  Skim’s Sync editor and the shortcut; restart Skim after install).
 - **Sticky scroll**: the current section heading stays pinned at the top
   (at most 3 lines, so a deep LaTeX nest does not eat the window).
 - **Diffs**: the built-in diff editor wraps and uses the advanced

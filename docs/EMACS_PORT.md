@@ -11,7 +11,7 @@ get committed, so all Macs pick them up.
 |---|---|
 | **outline-mode** (headings visible, bodies folded) | **Ported.** The `gk-outline` extension in this repo provides Emacs-style fold regions for LaTeX; `Option+Cmd+1/2/3` for overviews, `Option+Cmd+T` toggle, `Option+Cmd+0` (or `O`) solo, `Option+Cmd+A` open all |
 | AUCTeX build via latexmk | **Ported.** Default recipe is `latexmk -auxdir=build -emulate-aux-dir`, same as Emacs/`ltx` |
-| Skim SyncTeX (forward + click-back) | **Ported.** `Option+Cmd+J` jumps from the current source line to that spot in Skim. Shift-Cmd-click in Skim opens that exact line in VS Code. `install.sh` writes Skim’s Sync editor. Restart Skim after install. Replaces Emacs click-back (Skim stores one target). |
+| Skim SyncTeX (forward + click-back) | **Ported.** `Option+Cmd+J` both ways: VS Code → that spot in Skim, or Skim → that line in VS Code (Scripts menu “Go to Source”; Skim has no built-in Sync item). Shift-Cmd-click in Skim still works. `install.sh` writes Skim’s Sync editor and the shortcut. Restart Skim after install. Replaces Emacs click-back (Skim stores one target). |
 | Cmd+Q guard | **Ported.** Press `Cmd+Q` twice within 1.5s to quit. |
 | Scroll without moving the cursor | **Ported.** `Ctrl+Up` / `Ctrl+Down` (`scrollLineUp` / `scrollLineDown`). If a new Mac steals the keys, turn off Mission Control’s Ctrl+Up/Down shortcuts. |
 | Word-level diffs (magit refined) | **Ported.** `diffEditor.diffAlgorithm` is `advanced`; the diff editor wraps. |

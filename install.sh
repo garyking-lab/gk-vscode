@@ -5,7 +5,10 @@
 #   1. Backs up your current VS Code user config (timestamped, in ~/.gk-vscode-backups)
 #   2. Copies settings.json, keybindings.json, and snippets into VS Code's user folder
 #   3. Installs the cSpell custom dictionary to ~/.cspell/
-#   4. Installs every extension listed in vscode/extensions.txt
+#   4. Installs the local gk-outline extension
+#   5. Points Skim inverse search at VS Code and binds Option+Cmd+J
+#      (Scripts → Go to Source; Shift-Cmd-click still works)
+#   6. Installs every extension listed in vscode/extensions.txt
 #
 # Safe to re-run any time; it always backs up before overwriting.
 
@@ -78,7 +81,7 @@ else:
     print("    extensions.json not present yet; VS Code will pick up the folder on first launch")
 PYEOF
 
-echo "==> Pointing Skim inverse search at VS Code (Shift-Cmd-click in the PDF)"
+echo "==> Pointing Skim inverse search at VS Code (Option+Cmd+J or Shift-Cmd-click)"
 CODE_BIN="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
 if [ ! -x "$CODE_BIN" ]; then
   CODE_BIN="$(command -v code 2>/dev/null || true)"
@@ -87,7 +90,16 @@ if [ -x "$CODE_BIN" ] && [ -d /Applications/Skim.app ]; then
   defaults write net.sourceforge.skim-app.skim SKTeXEditorPreset -string "Custom"
   defaults write net.sourceforge.skim-app.skim SKTeXEditorCommand -string "$CODE_BIN"
   defaults write net.sourceforge.skim-app.skim SKTeXEditorArguments -string '-r -g %file:%line'
+  SKIM_SCRIPTS="$HOME/Library/Application Support/Skim/Scripts"
+  mkdir -p "$SKIM_SCRIPTS"
+  osacompile -o "$SKIM_SCRIPTS/Go to Source.scpt" \
+    "$REPO_DIR/skim/Go to Source.applescript"
+  # Same chord as VS Code → Skim. Skim has no built-in Sync menu item;
+  # this binds the Scripts-menu command we just installed.
+  defaults write net.sourceforge.skim-app.skim NSUserKeyEquivalents \
+    -dict-add "Go to Source" "@~j"
   echo "    Skim → $CODE_BIN  (restart Skim if it is already open)"
+  echo "    Option+Cmd+J in Skim → Go to Source (VS Code)"
 else
   echo "    skipped (need Skim.app and the VS Code 'code' CLI)"
 fi

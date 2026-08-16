@@ -390,8 +390,9 @@ async function reflowParagraph() {
 
 const DISPLAYLINE = '/Applications/Skim.app/Contents/SharedSupport/displayline';
 
-// VS Code → Skim at the current source line (SyncTeX). Inverse is Skim's
-// Shift-Cmd-click, which install.sh points at the `code` CLI.
+// VS Code → Skim at the current source line (SyncTeX). Inverse is the
+// same chord in Skim (Option+Cmd+J → Scripts → Go to Source) or
+// Shift-Cmd-click; install.sh points both at the `code` CLI.
 function syncToSkim() {
     const editor = vscode.window.activeTextEditor;
     if (!editor || editor.document.languageId !== 'latex') {
