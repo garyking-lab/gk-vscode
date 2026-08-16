@@ -11,7 +11,10 @@
   "main": "./extension.js",
   "activationEvents": [
     "onLanguage:latex",
-    "onCommand:gkOutline.joinParagraph"
+    "onCommand:gkOutline.joinParagraph",
+    "onCommand:gkOutline.reflowParagraph",
+    "onCommand:gkOutline.syncToSkim",
+    "onCommand:gkOutline.quitGuard"
   ],
   "contributes": {
     "commands": [
@@ -34,6 +37,18 @@
       {
         "command": "gkOutline.joinParagraph",
         "title": "GK Outline: Join paragraph (remove hard line breaks)"
+      },
+      {
+        "command": "gkOutline.reflowParagraph",
+        "title": "GK Outline: Reflow paragraph (hard-wrap to current view)"
+      },
+      {
+        "command": "gkOutline.syncToSkim",
+        "title": "GK Outline: SyncTeX to this line in Skim"
+      },
+      {
+        "command": "gkOutline.quitGuard",
+        "title": "GK Outline: Quit VS Code (press twice)"
       }
     ]
   }

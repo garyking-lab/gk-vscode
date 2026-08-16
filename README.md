@@ -44,7 +44,7 @@ Or just tell the agent: *"capture my VS Code config and push it"*.
 | `vscode/snippets/` | Snippets — currently `q` → LaTeX ``\`\`...''`` quotes in .tex files |
 | `vscode/extensions.txt` | The full extension list, one ID per line |
 | `cspell/custom-dictionary-user.txt` | Personal spell-check dictionary (covariate, ignorability, Kosuke, ...) |
-| `extensions/gk.gk-outline/` | Our own tiny extension: Emacs outline-mode folding for LaTeX (see below) |
+| `extensions/gk.gk-outline/` | Our extension: Emacs-style LaTeX folding, heading/footnote styling, join/reflow, Skim forward sync, Cmd+Q guard |
 | `install.sh` | Apply repo → this Mac (also points Skim inverse search at VS Code) |
 | `capture.sh` | Snapshot this Mac → repo |
 | `scripts/patch-lw-diagnostics.py` | Narrow LaTeX Workshop squiggles to the cite/ref key |
@@ -62,7 +62,9 @@ Or just tell the agent: *"capture my VS Code config and push it"*.
 | `Option+'` | Insert LaTeX quotation marks (`` `` ... '' ``) in .tex files |
 | `Cmd+Delete` | Delete to the beginning of the visual (wrapped) line, like Emacs — not the physical line |
 | `Ctrl+J` | Join the paragraph under the cursor into one wrapping line |
+| `Ctrl+Shift+J` | Reflow: hard-wrap that paragraph where it currently wraps on screen |
 | `Ctrl+Up` / `Ctrl+Down` | Scroll the view without moving the cursor (Emacs) |
+| `Cmd+Q` | Quit only if pressed twice within 1.5s (status bar prompt) |
 | `Shift+Option+Cmd+T` | Open the current markdown/text file in Typora |
 
 **Outline-mode style folding.** In `.tex` files this works exactly like
@@ -104,6 +106,24 @@ over the whole command so the note is visible as a unit without dimming the
 text or hiding inner `\cite` / `\emph`. Colors adapt to light and dark
 themes. To tune them, edit `ensureDecos()` in
 `extensions/gk.gk-outline/extension.js` and re-run `install.sh`.
+
+**Join and reflow.** Both operate on the blank-line paragraph under the
+cursor (or a multi-line selection). They never include a heading line
+(`\part` / `\chapter` / `\section` / `\subsection` / `\subsubsection` /
+`\paragraph` / `\subparagraph`, starred or not). Text that still sits on
+the heading line — no newline after the closing `}` — stays with the
+heading. `Ctrl+J` makes one long line (visual wrap does the rest).
+`Ctrl+Shift+J` inserts real newlines at the current on-screen wrap
+(editor width), so widen or narrow the window and reflow again to match.
+`.tex` files wrap to the viewport (`editor.wordWrap` is `on`), same as
+other languages.
+
+**Skim line sync (both directions).** `Option+Cmd+J` jumps from the
+cursor in the `.tex` to that spot in the PDF. Shift-Cmd-click in Skim
+opens that exact source line in VS Code. `install.sh` points Skim’s Sync
+editor at the `code` CLI; **quit and reopen Skim** after install or the
+click-back still goes to Emacs. Skim stores only one inverse-search
+target. The PDF must already be built (latexmk is run with SyncTeX).
 
 ## Basic commands cheat sheet
 
@@ -152,8 +172,8 @@ shortcut if it has one.
 | `Option+Cmd+Y` | Pick a build recipe (yours, see above) |
 | `Option+Cmd+V` | View the PDF (Skim) |
 | `Shift+Option+B` | Open the PDF in Skim |
-| `Option+Cmd+J` | SyncTeX: jump from source to the spot in the PDF |
-| Shift-Cmd-click in Skim | SyncTeX back: open that line in VS Code |
+| `Option+Cmd+J` | SyncTeX: jump from this source line to the matching spot in Skim |
+| Shift-Cmd-click in Skim | SyncTeX back: open that exact line in VS Code |
 | `Option+Cmd+C` | Clean auxiliary files |
 
 **Terminal and git**
@@ -170,12 +190,13 @@ shortcut if it has one.
   in VS Code, the terminal, or Emacs and they share one PDF/Skim window.
   For papers with `\externaldocument` (a separate appendix), use `ltx` in
   the terminal when you need the partner document rebuilt; VS Code will
-  then pick up those `.aux` files. `.tex` files use bounded word wrap;
-  bad-box warnings are hidden. Undefined citations/labels underline the
-  key only, not the whole paragraph. LTeX/Grammarly stay off `.tex`
-  (they treat a wrapped paragraph as one sentence). Shift-Cmd-click in
-  Skim jumps to that line in VS Code (`install.sh` sets Skim’s Sync
-  editor). `build/` is excluded from search.
+  then pick up those `.aux` files. `.tex` files wrap to the viewport
+  (same as other languages). Bad-box warnings are hidden. Undefined
+  citations/labels underline the key only, not the whole paragraph.
+  LTeX/Grammarly stay off `.tex` (they treat a wrapped paragraph as one
+  sentence). `build/` is excluded from search. Shift-Cmd-click in Skim
+  jumps to that line in VS Code (`install.sh` sets Skim’s Sync editor;
+  restart Skim after install).
 - **Sticky scroll**: the current section heading stays pinned at the top
   (at most 3 lines, so a deep LaTeX nest does not eat the window).
 - **Diffs**: the built-in diff editor wraps and uses the advanced

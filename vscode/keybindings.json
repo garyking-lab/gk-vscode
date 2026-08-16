@@ -9,6 +9,19 @@
         "command": "latex-workshop.viewExternal"
     },
     {
+        "key": "alt+cmd+j",
+        "command": "gkOutline.syncToSkim",
+        "when": "editorTextFocus && editorLangId == latex"
+    },
+    {
+        "key": "cmd+q",
+        "command": "-workbench.action.quit"
+    },
+    {
+        "key": "cmd+q",
+        "command": "gkOutline.quitGuard"
+    },
+    {
       "key": "alt+cmd+f",
       "command": "toggle",
       "when": "editorTextFocus",
@@ -160,6 +173,11 @@
     {
       "key": "ctrl+j",
       "command": "gkOutline.joinParagraph",
+      "when": "editorTextFocus && !editorReadonly"
+    },
+    {
+      "key": "ctrl+shift+j",
+      "command": "gkOutline.reflowParagraph",
       "when": "editorTextFocus && !editorReadonly"
     },
     // Scroll the view without moving the cursor (Emacs C-up / C-down).

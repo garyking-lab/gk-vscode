@@ -10,6 +10,7 @@
 // which makes this the only folding provider for LaTeX files.
 
 const vscode = require('vscode');
+const { execFile } = require('child_process');
 
 const HIERARCHY = ['part', 'chapter', 'section', 'subsection', 'subsubsection', 'paragraph'];
 const HEADING_RE = new RegExp('^\\s*\\\\(' + HIERARCHY.join('|') + ')\\*?\\s*[\\[{]');
@@ -189,16 +190,24 @@ async function soloCurrent() {
     }
 }
 
-// Join a blank-line-delimited paragraph into one wrapping line.
-// If the selection already spans lines, join that instead (like Join Lines
-// for a selected block). Ctrl+J is bound to this.
-async function joinParagraph() {
-    const editor = vscode.window.activeTextEditor;
-    if (!editor) {
-        return;
-    }
-    const doc = editor.document;
-    const sel = editor.selection;
+// A LaTeX heading line is never part of a joined paragraph. Text that
+// shares the heading's line (before a newline after the closing }) stays
+// with the heading.
+const HEADING_CMD_RE = /^\s*\\(part|chapter|section|subsection|subsubsection|paragraph|subparagraph)\*?/;
+
+function isHeadingLine(text) {
+    return HEADING_CMD_RE.test(text);
+}
+
+function isBlankLine(text) {
+    return text.trim() === '';
+}
+
+function isParagraphStop(text) {
+    return isBlankLine(text) || isHeadingLine(text);
+}
+
+function paragraphBounds(doc, sel) {
     let startLine;
     let endLine;
     if (!sel.isEmpty && sel.start.line !== sel.end.line) {
@@ -207,37 +216,212 @@ async function joinParagraph() {
         if (sel.end.character === 0) {
             endLine -= 1;
         }
+        while (startLine <= endLine && isParagraphStop(doc.lineAt(startLine).text)) {
+            startLine++;
+        }
+        while (endLine >= startLine && isParagraphStop(doc.lineAt(endLine).text)) {
+            endLine--;
+        }
     } else {
-        const line = sel.active.line;
-        if (doc.lineAt(line).text.trim() === '') {
-            return;
+        let line = sel.active.line;
+        if (line < doc.lineCount && isHeadingLine(doc.lineAt(line).text)) {
+            line++;
+            while (line < doc.lineCount && isBlankLine(doc.lineAt(line).text)) {
+                line++;
+            }
+        }
+        if (line >= doc.lineCount || isParagraphStop(doc.lineAt(line).text)) {
+            return null;
         }
         startLine = line;
         endLine = line;
-        while (startLine > 0 && doc.lineAt(startLine - 1).text.trim() !== '') {
+        while (startLine > 0 && !isParagraphStop(doc.lineAt(startLine - 1).text)) {
             startLine--;
         }
-        while (endLine < doc.lineCount - 1 && doc.lineAt(endLine + 1).text.trim() !== '') {
+        while (endLine < doc.lineCount - 1 && !isParagraphStop(doc.lineAt(endLine + 1).text)) {
             endLine++;
         }
     }
-    if (endLine <= startLine) {
-        return;
+    if (endLine < startLine) {
+        return null;
     }
     const indent = (doc.lineAt(startLine).text.match(/^\s*/) || [''])[0];
     const parts = [];
     for (let i = startLine; i <= endLine; i++) {
+        if (isHeadingLine(doc.lineAt(i).text)) {
+            continue;
+        }
         const t = doc.lineAt(i).text.trim();
         if (t) {
             parts.push(t);
         }
     }
-    const joined = indent + parts.join(' ');
-    const range = new vscode.Range(
-        startLine, 0,
-        endLine, doc.lineAt(endLine).text.length
-    );
-    await editor.edit(e => e.replace(range, joined));
+    if (!parts.length) {
+        return null;
+    }
+    return {
+        startLine,
+        endLine,
+        indent,
+        parts,
+        range: new vscode.Range(startLine, 0, endLine, doc.lineAt(endLine).text.length)
+    };
+}
+
+// Join a blank-line-delimited paragraph into one wrapping line.
+// Headings are boundaries: never pull \section/\subsection/\paragraph
+// (or anything on that line before a newline after `}`) into the wrap.
+// If the selection already spans lines, join that block, still skipping
+// heading lines. Ctrl+J is bound to this.
+async function joinParagraph() {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) {
+        return;
+    }
+    const p = paragraphBounds(editor.document, editor.selection);
+    if (!p || p.parts.length < 2) {
+        return;
+    }
+    await editor.edit(e => e.replace(p.range, p.indent + p.parts.join(' ')));
+}
+
+function continuationIndent(editor, firstIndent) {
+    const wi = vscode.workspace.getConfiguration('editor', editor.document).get('wrappingIndent');
+    if (wi === 'none') {
+        return '';
+    }
+    if (wi === 'indent' || wi === 'deepIndent') {
+        const tab = editor.options.insertSpaces
+            ? ' '.repeat(editor.options.tabSize || 4)
+            : '\t';
+        return firstIndent + tab;
+    }
+    return firstIndent;
+}
+
+function applyVisualBreaks(lineText, ends, contIndent) {
+    const chunks = [];
+    let last = 0;
+    for (const end of ends) {
+        let slice = lineText.slice(last, end).trimEnd();
+        if (last > 0) {
+            slice = contIndent + slice.trimStart();
+        }
+        chunks.push(slice);
+        last = end;
+    }
+    let tail = lineText.slice(last);
+    if (ends.length) {
+        tail = contIndent + tail.trimStart();
+    }
+    chunks.push(tail);
+    return chunks.join('\n');
+}
+
+// Character offsets where the current view wraps a single physical line.
+async function visualWrapEnds(editor, line, lineLen) {
+    const saved = editor.selection;
+    const ends = [];
+    try {
+        editor.selection = new vscode.Selection(line, 0, line, 0);
+        editor.revealRange(new vscode.Range(line, 0, line, 0));
+        for (;;) {
+            await vscode.commands.executeCommand('cursorMove', { to: 'wrappedLineEnd' });
+            const pos = editor.selection.active;
+            if (pos.line !== line || pos.character >= lineLen) {
+                break;
+            }
+            if (ends.length && pos.character <= ends[ends.length - 1]) {
+                break;
+            }
+            ends.push(pos.character);
+            await vscode.commands.executeCommand('cursorMove', {
+                to: 'down',
+                by: 'wrappedLine',
+                value: 1
+            });
+            if (editor.selection.active.line !== line) {
+                break;
+            }
+        }
+    } finally {
+        editor.selection = saved;
+    }
+    return ends;
+}
+
+// Hard-wrap the paragraph to match the current on-screen wrap (editor
+// width), not a fixed column. Same heading/blank-line rules as join.
+async function reflowParagraph() {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) {
+        return;
+    }
+    const p = paragraphBounds(editor.document, editor.selection);
+    if (!p) {
+        return;
+    }
+    const joined = p.indent + p.parts.join(' ');
+    const already = p.startLine === p.endLine
+        && editor.document.lineAt(p.startLine).text === joined;
+    if (!already) {
+        await editor.edit(e => e.replace(p.range, joined), {
+            undoStopBefore: true,
+            undoStopAfter: false
+        });
+    }
+    const line = p.startLine;
+    const lineText = editor.document.lineAt(line).text;
+    const ends = await visualWrapEnds(editor, line, lineText.length);
+    if (!ends.length) {
+        return;
+    }
+    const cont = continuationIndent(editor, p.indent);
+    const wrapped = applyVisualBreaks(lineText, ends, cont);
+    const oneLine = new vscode.Range(line, 0, line, lineText.length);
+    if (wrapped === lineText) {
+        return;
+    }
+    await editor.edit(e => e.replace(oneLine, wrapped), {
+        undoStopBefore: false,
+        undoStopAfter: true
+    });
+}
+
+const DISPLAYLINE = '/Applications/Skim.app/Contents/SharedSupport/displayline';
+
+// VS Code → Skim at the current source line (SyncTeX). Inverse is Skim's
+// Shift-Cmd-click, which install.sh points at the `code` CLI.
+function syncToSkim() {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor || editor.document.languageId !== 'latex') {
+        return;
+    }
+    const tex = editor.document.uri.fsPath;
+    if (!tex.toLowerCase().endsWith('.tex')) {
+        return;
+    }
+    const pdf = tex.replace(/\.tex$/i, '.pdf');
+    const line = String(editor.selection.active.line + 1);
+    execFile(DISPLAYLINE, ['-g', line, pdf, tex], err => {
+        if (err) {
+            vscode.window.showErrorMessage(
+                'Skim SyncTeX failed (build the PDF first): ' + err.message
+            );
+        }
+    });
+}
+
+let lastQuitAt = 0;
+function quitGuard() {
+    const now = Date.now();
+    if (now - lastQuitAt < 1500) {
+        lastQuitAt = 0;
+        vscode.commands.executeCommand('workbench.action.quit');
+        return;
+    }
+    lastQuitAt = now;
+    vscode.window.setStatusBarMessage('Press Cmd+Q again to quit', 1500);
 }
 
 // --- Heading decorations: Emacs font-latex-sectioning style ---
@@ -418,6 +602,9 @@ function activate(context) {
         vscode.commands.registerCommand('gkOutline.foldLevel3', () => applyLevel(HIERARCHY.indexOf('subsubsection'))),
         vscode.commands.registerCommand('gkOutline.solo', () => soloCurrent()),
         vscode.commands.registerCommand('gkOutline.joinParagraph', () => joinParagraph()),
+        vscode.commands.registerCommand('gkOutline.reflowParagraph', () => reflowParagraph()),
+        vscode.commands.registerCommand('gkOutline.syncToSkim', () => syncToSkim()),
+        vscode.commands.registerCommand('gkOutline.quitGuard', () => quitGuard()),
         vscode.window.onDidChangeActiveTextEditor(updateDecorations),
         vscode.workspace.onDidChangeTextDocument(e => {
             if (e.document.languageId !== 'latex') {

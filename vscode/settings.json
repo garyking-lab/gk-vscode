@@ -4,7 +4,7 @@
     "editor.accessibilitySupport": "off",
     "outline.showKeys": false,
     "[latex]": {
-        "editor.wordWrap": "bounded",
+        "editor.wordWrap": "on",
         "editor.defaultFoldingRangeProvider": "gk.gk-outline"
     },
     "files.associations": {
@@ -263,7 +263,6 @@
     ],
     "latex-workshop.view.pdf.external.synctex.command": "/Applications/Skim.app/Contents/SharedSupport/displayline",
     "latex-workshop.view.pdf.external.synctex.args": [
-        "-b",
         "-g",
         "%LINE%",
         "%PDF%",
