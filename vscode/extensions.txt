@@ -1,4 +1,5 @@
 aaron-bond.better-comments
+anthropic.claude-code
 bnavetta.zoterolatex
 chrischinchilla.vscode-pandoc
 github.remotehub
@@ -6,6 +7,7 @@ github.vscode-pull-request-github
 hoovercj.vscode-settings-cycler
 ionutvmi.path-autocomplete
 james-yu.latex-workshop
+ltex-plus.vscode-ltex-plus
 mechatroner.rainbow-csv
 ms-vscode.azure-repos
 ms-vscode.live-server
@@ -15,8 +17,7 @@ oderwat.indent-rainbow
 rdebugger.r-debugger
 rebornix.toggle
 reditorsupport.r
+reditorsupport.r-syntax
 streetsidesoftware.code-spell-checker
 tecosaur.latex-utilities
-valentjn.vscode-ltex
 vscode-icons-team.vscode-icons
-znck.grammarly

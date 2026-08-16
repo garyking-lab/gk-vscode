@@ -202,8 +202,8 @@ trying to do; open a fold for the keys and details.
 </details>
 
 <details>
-<summary><strong>Spelling and grammar</strong> — Code Spell Checker · Grammarly · LTeX</summary>
-<p>Code Spell Checker uses <code>~/.cspell/custom-dictionary-user.txt</code> on everything (<code>Cmd+.</code> on a flagged word adds it). Grammarly is on <code>.txt</code> and README files only (American English; most style/bias nags off). LTeX is markdown/html only. Neither Grammarly nor LTeX runs on <code>.tex</code>.</p>
+<summary><strong>Spelling and grammar</strong> — Code Spell Checker · LTeX+</summary>
+<p>Code Spell Checker uses <code>~/.cspell/custom-dictionary-user.txt</code> on everything (<code>Cmd+.</code> on a flagged word adds it). LTeX+ (LanguageTool grammar) runs on markdown, html, and plain text only — not on <code>.tex</code>. (Grammarly’s VS Code extension died with its SDK in January 2024 and is gone.)</p>
 </details>
 
 ## 5 · This repo
@@ -223,7 +223,7 @@ git diff</code></pre>
 <summary><strong>What is where</strong> — settings, keybindings, extension, Skim script, docs</summary>
 <table>
 <thead><tr><th>Path</th><th>What it is</th></tr></thead>
-<tbody><tr><td><code>vscode/settings.json</code></td><td>Editor, LaTeX Workshop recipes, Grammarly, spell checker, theme</td></tr>
+<tbody><tr><td><code>vscode/settings.json</code></td><td>Editor, LaTeX Workshop recipes, LTeX+, spell checker, theme</td></tr>
 <tr><td><code>vscode/keybindings.json</code></td><td>The shortcuts this repo adds or changes</td></tr>
 <tr><td><code>vscode/tasks.json</code></td><td>Open current file in Typora</td></tr>
 <tr><td><code>vscode/snippets/</code></td><td><code>q</code> → LaTeX quotation marks in <code>.tex</code></td></tr>

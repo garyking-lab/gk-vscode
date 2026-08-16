@@ -107,8 +107,22 @@ fi
 echo "==> Installing extensions"
 while IFS= read -r ext; do
   [ -z "$ext" ] && continue
-  code --install-extension "$ext" --force >/dev/null && echo "    $ext"
+  if code --install-extension "$ext" --force >/dev/null 2>&1; then
+    echo "    $ext"
+  else
+    echo "    FAILED: $ext (not on the Marketplace? check vscode/extensions.txt)"
+  fi
 done < "$REPO_DIR/vscode/extensions.txt"
+
+# Extensions this repo used to install that are gone from the Marketplace.
+# Remove them so every Mac ends up the same. Grammarly's editor SDK shut
+# down in Jan 2024 (the extension cannot work); LTeX became LTeX+.
+echo "==> Removing retired extensions"
+for ext in valentjn.vscode-ltex znck.grammarly; do
+  if code --list-extensions 2>/dev/null | grep -qx "$ext"; then
+    code --uninstall-extension "$ext" >/dev/null 2>&1 && echo "    removed $ext"
+  fi
+done
 
 echo "==> Narrowing LaTeX Workshop error underlines (cite/ref key, not whole paragraph)"
 python3 "$REPO_DIR/scripts/patch-lw-diagnostics.py"

@@ -332,27 +332,7 @@
     "workbench.colorTheme": "Visual Studio Dark",
     "ltex.enabled": [
         "markdown",
-        "html"
-    ],
-    "grammarly.files.include": [
-        "**/readme.md",
-        "**/README.md",
-        "**/*.txt"
-    ],
-    "grammarly.config.suggestionCategories.fluency": "off",
-    "grammarly.config.documentDialect": "american",
-    "grammarly.config.suggestionCategories.missingSpaces": "off",
-    "grammarly.config.suggestionCategories.numbersZeroThroughTen": "off",
-    "grammarly.config.suggestionCategories.personFirstLanguage": "off",
-    "grammarly.config.suggestionCategories.possiblyBiasedLanguageAgeRelated": "off",
-    "grammarly.config.suggestionCategories.possiblyBiasedLanguageDisabilityRelated": "off",
-    "grammarly.config.suggestionCategories.possiblyBiasedLanguageFamilyRelated": "off",
-    "grammarly.config.suggestionCategories.possiblyBiasedLanguageGenderRelated": "off",
-    "grammarly.config.suggestionCategories.possiblyBiasedLanguageHumanRights": "off",
-    "grammarly.config.suggestionCategories.possiblyBiasedLanguageHumanRightsRelated": "off",
-    "grammarly.config.suggestionCategories.possiblyBiasedLanguageLGBTQIARelated": "off",
-    "grammarly.config.suggestionCategories.possiblyBiasedLanguageRaceEthnicityRelated": "off",
-    "grammarly.config.suggestionCategories.possiblyPoliticallyIncorrectLanguage": "off",
-    "grammarly.config.suggestionCategories.punctuationWithQuotation": "off",
-    "grammarly.config.suggestionCategories.splitInfinitive": "off"
+        "html",
+        "plaintext"
+    ]
 }

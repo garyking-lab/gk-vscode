@@ -14,7 +14,7 @@ and sometimes in `extensions/gk.gk-outline/`, `install.sh`, or `skim/`.
 | Scroll without moving cursor | **Ported.** `Ctrl+Up` / `Ctrl+Down`. |
 | Word-level diffs | **Ported.** `diffEditor.diffAlgorithm` = `advanced`; wraps. |
 | Unfill / fill | **Ported.** `Ctrl+J` join; `Ctrl+Shift+J` reflow to the current view. LaTeX heading lines are never included. |
-| Spell checking (jinx) | Code Spell Checker + dictionary. LTeX/Grammarly off `.tex`. |
+| Spell checking (jinx) | Code Spell Checker + dictionary. LTeX+ on markdown/html/text, off `.tex`. |
 | Markdown preview | `Cmd+Shift+V` is VS Code’s preview (not pandoc). Typora: `Option+Cmd+V` (same key as “view PDF” in LaTeX). |
 | R (ESS) | R extension + debugger. |
 
