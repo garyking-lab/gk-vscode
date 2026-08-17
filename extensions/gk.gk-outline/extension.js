@@ -14,6 +14,10 @@ const { execFile } = require('child_process');
 
 const HIERARCHY = ['part', 'chapter', 'section', 'subsection', 'subsubsection', 'paragraph', 'subparagraph'];
 const HEADING_RE = new RegExp('^\\s*\\\\(' + HIERARCHY.join('|') + ')\\*?\\s*[\\[{]');
+// Beamer slides: \begin{frame} is a heading so Option+Cmd+1 lists slides.
+// Put \frametitle on the same line to see the title in that list.
+const FRAME_RE = /^\s*\\begin\{frame\*?\}/;
+const FRAME_LEVEL = HIERARCHY.length;
 
 function computeStructure(doc) {
     const headings = [];
@@ -27,6 +31,10 @@ function computeStructure(doc) {
     for (let i = 0; i < doc.lineCount; i++) {
         const text = doc.lineAt(i).text;
         if (/^\s*%/.test(text)) {
+            continue;
+        }
+        if (FRAME_RE.test(text)) {
+            headings.push({ line: i, level: FRAME_LEVEL });
             continue;
         }
         const hm = HEADING_RE.exec(text);
@@ -193,7 +201,7 @@ async function soloCurrent() {
 // A LaTeX heading line is never part of a joined paragraph. Text that
 // shares the heading's line (before a newline after the closing }) stays
 // with the heading.
-const HEADING_CMD_RE = /^\s*\\(part|chapter|section|subsection|subsubsection|paragraph|subparagraph)\*?/;
+const HEADING_CMD_RE = /^\s*(\\begin\{frame\*?\}|\\(part|chapter|section|subsection|subsubsection|paragraph|subparagraph)\*?)/;
 
 function isHeadingLine(text) {
     return HEADING_CMD_RE.test(text);
@@ -404,7 +412,7 @@ function syncToSkim() {
     }
     const pdf = tex.replace(/\.tex$/i, '.pdf');
     const line = String(editor.selection.active.line + 1);
-    execFile(DISPLAYLINE, ['-g', line, pdf, tex], err => {
+    execFile(DISPLAYLINE, [line, pdf, tex], err => {
         if (err) {
             vscode.window.showErrorMessage(
                 'Skim SyncTeX failed (build the PDF first): ' + err.message
@@ -499,6 +507,11 @@ function ensureDecos() {
             fontStyle: 'italic',
             light: { color: '#7a3e9d' },
             dark: { color: '#C586C0' }
+        }),
+        7: makeDeco({ // beamer \begin{frame}
+            fontWeight: 'bold',
+            light: { color: '#2f5fb3' },
+            dark: { color: '#9CDCFE' }
         }),
         // Whole \footnote{...} / \footnotetext{...}: a warm wash so the
         // note is visible as a unit. No foreground change — inner
@@ -600,7 +613,7 @@ function updateDecorations(editor) {
     }
     const decos = ensureDecos();
     const st = computeStructure(editor.document);
-    const buckets = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+    const buckets = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] };
     for (const h of st.headings) {
         const line = editor.document.lineAt(h.line);
         buckets[h.level].push(new vscode.Range(
@@ -608,7 +621,7 @@ function updateDecorations(editor) {
             h.line, line.text.length
         ));
     }
-    for (const lvl of ['0', '1', '2', '3', '4', '5', '6']) {
+    for (const lvl of ['0', '1', '2', '3', '4', '5', '6', '7']) {
         editor.setDecorations(decos[lvl], buckets[lvl]);
     }
     editor.setDecorations(decos.footnote, footnoteRanges(editor.document));

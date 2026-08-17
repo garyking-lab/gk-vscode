@@ -169,7 +169,7 @@ trying to do; open a fold for the keys and details.
 <tr><td><code>Option+Cmd+J</code></td><td>Jump to this line in Skim, or from Skim back here</td></tr>
 <tr><td>Shift-Cmd-click in Skim</td><td>Same jump back to this line</td></tr></tbody>
 </table>
-<p><code>Option+Cmd+J</code> in the <code>.tex</code> shows the matching spot in the <strong>project</strong> PDF (the root file’s PDF, even if you are in an <code>\input</code> / <code>\include</code> file). In Skim, the same chord or Shift-Cmd-click jumps to that source line in VS Code.</p>
+<p><code>Option+Cmd+J</code> in the <code>.tex</code> shows the matching spot in the <strong>project</strong> PDF (the root file’s PDF, even if you are in an <code>\input</code> / <code>\include</code> file) and brings Skim to the front. In Skim, the same chord or Shift-Cmd-click jumps to that source line in VS Code.</p>
 <p><code>install.sh</code> points Skim at the <code>code</code> CLI and binds the Skim shortcut. <strong>Quit and reopen Skim</strong> after install or click-back may still go to Emacs. Skim stores only one inverse-search target.</p>
 </details>
 
@@ -187,7 +187,7 @@ trying to do; open a fold for the keys and details.
 <tr><td><code>Option+Cmd+[</code> / <code>]</code></td><td>Promote / demote the heading under the cursor (<code>\subsection</code> ↔ <code>\section</code>)</td></tr></tbody>
 </table>
 <p>Daily: <code>1</code> for the skeleton, move to a heading, <code>T</code> to open it — or <code>0</code> to solo wherever you are.</p>
-<p><code>1</code>/<code>2</code>/<code>3</code> also fold the preamble and the <code>\begin{document}</code> block. On a book, <code>2</code> leaves <code>\part</code> / <code>\chapter</code> intros open as well (anything shallower than <code>\subsection</code>). Headings are <code>\part</code> through <code>\subparagraph</code>.</p>
+<p><code>1</code>/<code>2</code>/<code>3</code> also fold the preamble and the <code>\begin{document}</code> block. On a book, <code>2</code> leaves <code>\part</code> / <code>\chapter</code> intros open as well (anything shallower than <code>\subsection</code>). Headings are <code>\part</code> through <code>\subparagraph</code>, plus <code>\begin{frame}</code> in Beamer talks (put <code>\frametitle</code> on the same line so <code>1</code> lists slide titles).</p>
 <p>In markdown and code, the same keys use VS Code’s native fold levels (those <strong>are</strong> hierarchical: folding a level hides what is under it).</p>
 <p>Headings are colored like Emacs <code>font-latex</code>: <code>\part</code> / <code>\chapter</code> / <code>\section</code> larger bold blue; <code>\subsection</code> smaller lighter blue; <code>\subsubsection</code> that blue at body size; <code>\paragraph</code> / <code>\subparagraph</code> italic purple. <code>\footnote{...}</code> gets a light wash so the note reads as a unit. Sticky scroll pins up to 3 enclosing heading lines at the top of the editor. Tune <code>ensureDecos()</code> in <code>extensions/gk.gk-outline/extension.js</code> and re-run <code>install.sh</code>.</p>
 </details>

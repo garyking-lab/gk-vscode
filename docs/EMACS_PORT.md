@@ -7,7 +7,7 @@ and sometimes in `extensions/gk.gk-outline/`, `install.sh`, or `skim/`.
 
 | Emacs feature | VS Code status |
 |---|---|
-| **outline-mode** | **Ported.** `gk-outline`; `Option+Cmd+1/2/3` (preamble stays folded), `T` toggle, `0`/`O` solo the heading that contains the cursor, `A` open all. Headings are `\part` through `\subparagraph`. |
+| **outline-mode** | **Ported.** `gk-outline`; `Option+Cmd+1/2/3` (preamble stays folded), `T` toggle, `0`/`O` solo the heading that contains the cursor, `A` open all. Headings are `\part` through `\subparagraph`, plus `\begin{frame}` in Beamer. |
 | AUCTeX / latexmk | **Ported.** Default recipe `latexmk` (`-auxdir=build -emulate-aux-dir`). `Cmd+S` auto-builds; `Option+Cmd+B` saves all then builds. One-shot `pdflatex` / `xelatex` also use `build/` and copy the PDF back — they are not `ltx`. |
 | Skim SyncTeX | **Ported.** `Option+Cmd+J` is Workshop SyncTeX (project PDF, works from `\input` files). In Skim, the same chord or Shift-Cmd-click. `install.sh` writes Skim’s editor and shortcut. Restart Skim after install. |
 | Cmd+Q guard | **Ported.** Twice within 1.5s. |
