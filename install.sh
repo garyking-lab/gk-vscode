@@ -9,8 +9,11 @@
 #   5. Points Skim inverse search at VS Code and binds Option+Cmd+J
 #      (Scripts → Go to Source; Shift-Cmd-click still works)
 #   6. Installs every extension listed in vscode/extensions.txt
+#   7. Re-enables those extensions if they were left disabled in VS Code
+#      (install alone does not undo "Disable All Installed Extensions")
 #
 # Safe to re-run any time; it always backs up before overwriting.
+# Quit VS Code before running so step 7 is not overwritten on exit.
 
 set -euo pipefail
 
@@ -114,6 +117,61 @@ while IFS= read -r ext; do
   fi
 done < "$REPO_DIR/vscode/extensions.txt"
 
+# --install-extension does not re-enable an extension that is already
+# installed-but-disabled (e.g. after "Disable All Installed Extensions").
+# Clear those entries so ./install.sh restores a working setup. Leave
+# GitHub Copilot disabled; this repo hides built-in Copilot/Chat instead.
+# VS Code must be quit for this to stick; install.sh already tells you to reopen.
+echo "==> Ensuring listed extensions are enabled"
+python3 - "$REPO_DIR/vscode/extensions.txt" <<'PYEOF'
+import json, sqlite3, sys
+from pathlib import Path
+
+wanted_path = Path(sys.argv[1])
+wanted = {
+    l.strip()
+    for l in wanted_path.read_text().splitlines()
+    if l.strip() and not l.strip().startswith("#")
+}
+wanted.add("gk.gk-outline")
+
+db = Path.home() / "Library/Application Support/Code/User/globalStorage/state.vscdb"
+if not db.exists():
+    print("    (no state.vscdb yet; nothing to re-enable)")
+    raise SystemExit(0)
+
+con = sqlite3.connect(str(db))
+cur = con.cursor()
+row = cur.execute(
+    "select value from ItemTable where key=?",
+    ("extensionsIdentifiers/disabled",),
+).fetchone()
+if not row:
+    print("    (no disabled list; ok)")
+    con.close()
+    raise SystemExit(0)
+
+disabled = json.loads(row[0])
+keep, revived = [], []
+for d in disabled:
+    eid = d.get("id", "")
+    if eid in wanted:
+        revived.append(eid)
+    else:
+        keep.append(d)
+if revived:
+    cur.execute(
+        "insert or replace into ItemTable(key, value) values (?, ?)",
+        ("extensionsIdentifiers/disabled", json.dumps(keep)),
+    )
+    con.commit()
+    for eid in sorted(revived):
+        print(f"    re-enabled {eid}")
+else:
+    print("    already enabled")
+con.close()
+PYEOF
+
 # Extensions this repo used to install that are gone from the Marketplace.
 # Remove them so every Mac ends up the same. Grammarly's editor SDK shut
 # down in Jan 2024 (the extension cannot work); LTeX became LTeX+.
@@ -125,10 +183,11 @@ for ext in valentjn.vscode-ltex znck.grammarly GitHub.copilot; do
 done
 # GitHub.copilot-chat is built into current VS Code and cannot be
 # uninstalled. chat.disableAIFeatures (in settings.json) hides it.
+# Keep GitHub.copilot uninstalled/disabled so Claude Code stays the AI.
 
 echo "==> Narrowing LaTeX Workshop error underlines (cite/ref key, not whole paragraph)"
 python3 "$REPO_DIR/scripts/patch-lw-diagnostics.py"
 
 echo
-echo "Done. If VS Code was running during install, quit and reopen it."
+echo "Done. Quit VS Code fully and reopen it so extensions and settings reload."
 echo "Backup of previous config: $BACKUP_DIR"

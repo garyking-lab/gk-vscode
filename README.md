@@ -252,7 +252,7 @@ git pull
 ./install.sh          # this Mac ← repo</code></pre>
 <pre><code>./capture.sh          # repo ← this Mac’s live settings
 git diff</code></pre>
-<p><code>install.sh</code> backs up to <code>~/.gk-vscode-backups/</code>, then copies settings, keybindings, tasks, and snippets; installs the dictionary and <code>gk-outline</code>; points Skim at VS Code and binds <code>Option+Cmd+J</code> in Skim; installs <code>vscode/extensions.txt</code>; patches LaTeX Workshop underlines. Quit and reopen VS Code (and Skim if it was open).</p>
+<p><code>install.sh</code> backs up to <code>~/.gk-vscode-backups/</code>, then copies settings, keybindings, tasks, and snippets; installs the dictionary and <code>gk-outline</code>; points Skim at VS Code and binds <code>Option+Cmd+J</code> in Skim; installs <code>vscode/extensions.txt</code>; <strong>re-enables</strong> those extensions if they were disabled; patches LaTeX Workshop underlines. <strong>Quit VS Code before</strong> <code>./install.sh</code>, then reopen (and Skim if it was open).</p>
 <p><code>capture.sh</code> does <strong>not</strong> copy <code>gk-outline</code> or <code>skim/Go to Source.applescript</code>. Edit those in this repo. <code>git pull &amp;&amp; ./install.sh</code> on each Mac.</p>
 </details>
 
