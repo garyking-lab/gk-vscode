@@ -111,15 +111,11 @@
         },
         {
             "name": "latexmk",
-            "command": "latexmk",
+            "command": "/bin/sh",
             "args": [
-                "-synctex=1",
-                "-interaction=nonstopmode",
-                "-file-line-error",
-                "-pdf",
-                "-auxdir=build",
-                "-emulate-aux-dir",
-                "%DOC%"
+                "-c",
+                "export PATH=\"$HOME/bin:/Library/TeX/texbin:$PATH\"; exec ltx --noskim \"$0\"",
+                "%DOCFILE%"
             ],
             "env": {
                 "TEXINPUTS": ".:build:"
@@ -266,7 +262,8 @@
             "env": {}
         }
     ],
-    "latex-workshop.latex.build.forceRecipeUsage": false,
+    "latex-workshop.latex.build.forceRecipeUsage": true,
+    "latex-workshop.latex.build.enableMagicComments": false,
     "latex-workshop.latex.autoBuild.run": "onSave",
     "latex-workshop.latex.recipe.default": "latexmk",
     "latex-workshop.latex.outDir": "%DIR%",

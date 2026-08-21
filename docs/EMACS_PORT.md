@@ -8,7 +8,7 @@ and sometimes in `extensions/gk.gk-outline/`, `install.sh`, or `skim/`.
 | Emacs feature | VS Code status |
 |---|---|
 | **outline-mode** | **Ported.** `gk-outline`; `Option+Cmd+1/2/3` (preamble stays folded), `T` toggle, `0`/`O` solo the heading that contains the cursor, `A` open all. Headings are `\part` through `\subparagraph`, plus `\begin{frame}` in Beamer. |
-| AUCTeX / latexmk | **Ported.** Default recipe `latexmk` (`-auxdir=build -emulate-aux-dir`). `Cmd+S` auto-builds; `Option+Cmd+B` saves all then builds. One-shot `pdflatex` / `xelatex` also use `build/` and copy the PDF back — they are not `ltx`. |
+| AUCTeX / latexmk | **Ported.** Default recipe `latexmk` is `ltx --noskim` (engine from `% !TEX program` / fontspec, aux in `build/`). `Cmd+S` auto-builds; `Option+Cmd+B` saves all then builds. Magic `% !TEX program` is **not** a one-shot engine run. One-shot `pdflatex` / `xelatex` from the recipe picker still use `build/` and copy the PDF back. |
 | Skim SyncTeX | **Ported.** `Option+Cmd+J` is Workshop SyncTeX (project PDF, works from `\input` files). In Skim, the same chord or Shift-Cmd-click. `install.sh` writes Skim’s editor and shortcut. Restart Skim after install. |
 | Cmd+Q guard | **Ported.** Twice within 1.5s. |
 | Cmd+W guard | **Ported.** Closes the file; twice within 1.5s to close the window if nothing is open. |
@@ -21,7 +21,7 @@ and sometimes in `extensions/gk.gk-outline/`, `install.sh`, or `skim/`.
 
 ## Still open
 
-1. **`ltx` as a VS Code task** (on demand, not on save). Until then, run
-   `ltx` in the terminal for `\externaldocument` pairs.
+1. **`ltx` as a VS Code task** (on demand, with Skim raise). On-save already
+   runs `ltx --noskim`. Use the terminal `ltx` when you want Skim in front.
 
 2. **Window size/placement on launch.**
