@@ -14,7 +14,7 @@ and sometimes in `extensions/gk.gk-outline/`, `install.sh`, or `skim/`.
 | Cmd+W guard | **Ported.** Closes the file; twice within 1.5s to close the window if nothing is open. |
 | Scroll without moving cursor | **Ported.** `Ctrl+Up` / `Ctrl+Down`. |
 | Move: file / line / word | **Stock VS Code.** `Cmd+Up` / `Down` file; `Cmd+Left` / `Right` (or `Ctrl+A` / `E`) wrapped line; `Option+Left` / `Right` word. |
-| Sentence (`M-a` / `M-e`) | **Ported.** `Ctrl+Option+A` / `E` (Option+A/E are Mac dead keys). Shift selects. |
+| Sentence (`M-a` / `M-e`) | **Ported.** `Ctrl+,` / `Ctrl+.` (Magnet already owns `Ctrl+Option+E`). Shift selects. |
 | Word-level diffs | **Ported.** `diffEditor.diffAlgorithm` = `advanced`; wraps. |
 | Unfill / fill | **Ported.** `Ctrl+J` join; `Ctrl+Shift+J` reflow to the current view. LaTeX heading lines are never included. |
 | Spell checking (jinx) | Code Spell Checker + dictionary. LTeX+ on markdown/html/text, off `.tex`. |

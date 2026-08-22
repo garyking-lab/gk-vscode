@@ -66,7 +66,7 @@ function computeStructure(doc) {
                         const b = stack[s];
                         stack.length = s;
                         if (i - 1 > b.line) {
-                            envRanges.push({ start: b.line, end: i - 1 });
+                            envRanges.push({ start: b.line, end: i - 1, name: b.name });
                         }
                         break;
                     }
@@ -202,6 +202,22 @@ async function soloCurrent() {
 // shares the heading's line (before a newline after the closing }) stays
 // with the heading.
 const HEADING_CMD_RE = /^\s*(\\begin\{frame\*?\}|\\(part|chapter|section|subsection|subsubsection|paragraph|subparagraph)\*?)/;
+const BEGIN_LINE_RE = /^\s*\\begin\{/;
+const END_LINE_RE = /^\s*\\end\{/;
+const ITEM_LINE_RE = /^\s*\\item\b/;
+const COMMENT_LINE_RE = /^\s*%/;
+// Display math on its own line (or starting the line). Inline $...$ is prose.
+const DISPLAY_FENCE_RE = /^\s*(\\\[|\\\]|\$\$)/;
+const ENV_TOKEN_RE = /\\(begin|end)\{([^}]*)\}/g;
+const RIGID_ENVS = new Set([
+    'equation', 'align', 'alignat', 'flalign', 'gather', 'multline',
+    'eqnarray', 'displaymath', 'math', 'split', 'subequations',
+    'array', 'matrix', 'pmatrix', 'bmatrix', 'Bmatrix', 'vmatrix', 'Vmatrix',
+    'smallmatrix', 'cases', 'aligned', 'gathered', 'alignedat',
+    'verbatim', 'verbatim*', 'lstlisting', 'minted', 'alltt', 'fancyvrb',
+    'Verbatim', 'BVerbatim', 'tikzpicture', 'tikzcd',
+    'tabular', 'tabular*', 'tabularx', 'tabulary', 'longtable'
+]);
 
 function isHeadingLine(text) {
     return HEADING_CMD_RE.test(text);
@@ -211,11 +227,152 @@ function isBlankLine(text) {
     return text.trim() === '';
 }
 
-function isParagraphStop(text) {
-    return isBlankLine(text) || isHeadingLine(text);
+function isLatexDoc(doc) {
+    return doc.languageId === 'latex';
+}
+
+// Code on a line, stopping at an unescaped %. Used so `% \begin{...}`
+// and `% \[` are comments, not structure.
+function codePart(text) {
+    let out = '';
+    for (let i = 0; i < text.length; i++) {
+        if (text[i] === '\\' && i + 1 < text.length) {
+            out += text[i] + text[i + 1];
+            i++;
+            continue;
+        }
+        if (text[i] === '%') {
+            break;
+        }
+        out += text[i];
+    }
+    return out;
+}
+
+function isBeginLine(text) {
+    return BEGIN_LINE_RE.test(codePart(text));
+}
+
+function isEndLine(text) {
+    return END_LINE_RE.test(codePart(text));
+}
+
+function isItemLine(text) {
+    return ITEM_LINE_RE.test(codePart(text));
+}
+
+function isCommentLine(text) {
+    return COMMENT_LINE_RE.test(text);
+}
+
+function isDisplayFenceLine(text) {
+    return DISPLAY_FENCE_RE.test(codePart(text));
+}
+
+function envBaseName(name) {
+    return name.replace(/\*$/, '');
+}
+
+function isRigidEnv(name) {
+    return RIGID_ENVS.has(name) || RIGID_ENVS.has(envBaseName(name));
+}
+
+function applyEnvTokens(stack, raw) {
+    ENV_TOKEN_RE.lastIndex = 0;
+    let m;
+    while ((m = ENV_TOKEN_RE.exec(raw))) {
+        if (m[2] === 'document') {
+            continue;
+        }
+        if (m[1] === 'begin') {
+            stack.push(m[2]);
+        } else {
+            for (let s = stack.length - 1; s >= 0; s--) {
+                if (stack[s] === m[2]) {
+                    stack.length = s;
+                    break;
+                }
+            }
+        }
+    }
+}
+
+function applyDisplayDelims(state, raw) {
+    let i = 0;
+    while (i < raw.length) {
+        if (raw[i] === '\\' && i + 1 < raw.length) {
+            const n = raw[i + 1];
+            if (n === '[') {
+                if (state.display !== '[') {
+                    state.display = '[';
+                }
+                i += 2;
+                continue;
+            }
+            if (n === ']') {
+                if (state.display === '[') {
+                    state.display = null;
+                }
+                i += 2;
+                continue;
+            }
+            i += 2;
+            continue;
+        }
+        if (raw[i] === '$' && raw[i + 1] === '$') {
+            state.display = state.display === '$' ? null : '$';
+            i += 2;
+            continue;
+        }
+        i++;
+    }
+}
+
+function innermostEnv(doc, line) {
+    const stack = [];
+    for (let i = 0; i <= line && i < doc.lineCount; i++) {
+        applyEnvTokens(stack, codePart(doc.lineAt(i).text));
+    }
+    return stack.length ? stack[stack.length - 1] : null;
+}
+
+function isInsideDisplayMath(doc, line) {
+    const state = { display: null };
+    for (let i = 0; i < line && i < doc.lineCount; i++) {
+        applyDisplayDelims(state, codePart(doc.lineAt(i).text));
+    }
+    return !!state.display;
+}
+
+// Display math and equation/align/verbatim/tabular bodies keep their
+// line breaks. itemize/quote/etc. still join, but stop at \begin/\end.
+function joinForbidden(doc, line) {
+    if (!isLatexDoc(doc) || line < 0 || line >= doc.lineCount) {
+        return false;
+    }
+    if (isInsideDisplayMath(doc, line)) {
+        return true;
+    }
+    const env = innermostEnv(doc, line);
+    return !!(env && isRigidEnv(env));
+}
+
+function isHardBoundary(doc, text) {
+    if (isBlankLine(text) || isHeadingLine(text)) {
+        return true;
+    }
+    if (!isLatexDoc(doc)) {
+        return false;
+    }
+    return isCommentLine(text) || isBeginLine(text) || isEndLine(text) || isDisplayFenceLine(text);
+}
+
+function isParagraphStop(doc, text) {
+    return isHardBoundary(doc, text);
 }
 
 function paragraphBounds(doc, sel) {
+    const latex = isLatexDoc(doc);
     let startLine;
     let endLine;
     if (!sel.isEmpty && sel.start.line !== sel.end.line) {
@@ -224,11 +381,17 @@ function paragraphBounds(doc, sel) {
         if (sel.end.character === 0) {
             endLine -= 1;
         }
-        while (startLine <= endLine && isParagraphStop(doc.lineAt(startLine).text)) {
+        while (startLine <= endLine && isParagraphStop(doc, doc.lineAt(startLine).text)) {
             startLine++;
         }
-        while (endLine >= startLine && isParagraphStop(doc.lineAt(endLine).text)) {
+        while (endLine >= startLine && isParagraphStop(doc, doc.lineAt(endLine).text)) {
             endLine--;
+        }
+        for (let i = startLine; i <= endLine; i++) {
+            const t = doc.lineAt(i).text;
+            if (joinForbidden(doc, i) || (latex && (isBeginLine(t) || isEndLine(t) || isDisplayFenceLine(t)))) {
+                return null;
+            }
         }
     } else {
         let line = sel.active.line;
@@ -238,15 +401,29 @@ function paragraphBounds(doc, sel) {
                 line++;
             }
         }
-        if (line >= doc.lineCount || isParagraphStop(doc.lineAt(line).text)) {
+        if (line >= doc.lineCount || isParagraphStop(doc, doc.lineAt(line).text)) {
+            return null;
+        }
+        if (joinForbidden(doc, line)) {
             return null;
         }
         startLine = line;
         endLine = line;
-        while (startLine > 0 && !isParagraphStop(doc.lineAt(startLine - 1).text)) {
+        while (startLine > 0) {
+            const prev = doc.lineAt(startLine - 1).text;
+            if (isHardBoundary(doc, prev)) {
+                break;
+            }
+            if (latex && isItemLine(doc.lineAt(startLine).text)) {
+                break;
+            }
             startLine--;
         }
-        while (endLine < doc.lineCount - 1 && !isParagraphStop(doc.lineAt(endLine + 1).text)) {
+        while (endLine < doc.lineCount - 1) {
+            const next = doc.lineAt(endLine + 1).text;
+            if (isHardBoundary(doc, next) || (latex && isItemLine(next))) {
+                break;
+            }
             endLine++;
         }
     }
@@ -256,10 +433,11 @@ function paragraphBounds(doc, sel) {
     const indent = (doc.lineAt(startLine).text.match(/^\s*/) || [''])[0];
     const parts = [];
     for (let i = startLine; i <= endLine; i++) {
-        if (isHeadingLine(doc.lineAt(i).text)) {
+        const raw = doc.lineAt(i).text;
+        if (isHeadingLine(raw) || (latex && (isBeginLine(raw) || isEndLine(raw) || isDisplayFenceLine(raw) || isCommentLine(raw)))) {
             continue;
         }
-        const t = doc.lineAt(i).text.trim();
+        const t = raw.trim();
         if (t) {
             parts.push(t);
         }
@@ -347,10 +525,10 @@ function moveSentence(dir, select) {
 }
 
 // Join a blank-line-delimited paragraph into one wrapping line.
-// Headings are boundaries: never pull \section/\subsection/\paragraph
-// (or anything on that line before a newline after `}`) into the wrap.
-// If the selection already spans lines, join that block, still skipping
-// heading lines. Ctrl+J is bound to this.
+// In .tex, also stop at headings, \begin/\end, display math (\[ \] $$),
+// and comment lines; do not join inside equation/align/verbatim/tabular.
+// \item starts a new paragraph so list items are not merged. Inline
+// $...$ / \(...\) is ordinary text. Ctrl+J is bound to this.
 async function joinParagraph() {
     const editor = vscode.window.activeTextEditor;
     if (!editor) {
@@ -429,7 +607,7 @@ async function visualWrapEnds(editor, line, lineLen) {
 }
 
 // Hard-wrap the paragraph to match the current on-screen wrap (editor
-// width), not a fixed column. Same heading/blank-line rules as join.
+// width), not a fixed column. Same heading/env/math rules as join.
 async function reflowParagraph() {
     const editor = vscode.window.activeTextEditor;
     if (!editor) {

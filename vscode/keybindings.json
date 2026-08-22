@@ -161,25 +161,26 @@
       "command": "gkOutline.reflowParagraph",
       "when": "editorTextFocus && !editorReadonly"
     },
-    // Sentence (Emacs M-a / M-e). Option+A/E are Mac dead keys, so
-    // Ctrl+Option. Shift extends the selection.
+    // Sentence (Emacs M-a / M-e). Not Ctrl+Option+E: Magnet uses that
+    // to snap the window to the left two-thirds. Ctrl+, / Ctrl+.
+    // sit on the comma and period. Shift extends the selection.
     {
-      "key": "ctrl+alt+a",
+      "key": "ctrl+,",
       "command": "gkOutline.sentenceBackward",
       "when": "editorTextFocus"
     },
     {
-      "key": "ctrl+alt+e",
+      "key": "ctrl+.",
       "command": "gkOutline.sentenceForward",
       "when": "editorTextFocus"
     },
     {
-      "key": "ctrl+alt+shift+a",
+      "key": "ctrl+shift+,",
       "command": "gkOutline.sentenceBackwardSelect",
       "when": "editorTextFocus"
     },
     {
-      "key": "ctrl+alt+shift+e",
+      "key": "ctrl+shift+.",
       "command": "gkOutline.sentenceForwardSelect",
       "when": "editorTextFocus"
     },
