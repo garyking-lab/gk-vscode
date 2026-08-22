@@ -276,6 +276,76 @@ function paragraphBounds(doc, sel) {
     };
 }
 
+// Sentence ends: . ? ! then optional closing quotes/brackets. Skip
+// decimals (3.14) and the usual abbreviations so M-a / M-e feel like Emacs.
+const SENTENCE_ABBREV = /(?:^|[\s([{])(?:e\.g|i\.e|etc|vs|cf|Dr|Mr|Ms|Mrs|Prof|Fig|Eq|Sec|al)\s*$/i;
+
+function sentenceEnds(text) {
+    const ends = [];
+    const re = /[.?!]['"’”)\]]*/g;
+    let m;
+    while ((m = re.exec(text))) {
+        const after = text[m.index + m[0].length];
+        if (after !== undefined && !/\s/.test(after)) {
+            continue;
+        }
+        if (m[0][0] === '.' && (SENTENCE_ABBREV.test(text.slice(0, m.index)) || /\d$/.test(text[m.index - 1] || ''))) {
+            continue;
+        }
+        ends.push(m.index + m[0].length);
+    }
+    return ends;
+}
+
+function sentenceStarts(text, ends) {
+    const starts = [0];
+    for (const e of ends) {
+        let i = e;
+        while (i < text.length && /\s/.test(text[i])) {
+            i++;
+        }
+        if (i < text.length && i !== starts[starts.length - 1]) {
+            starts.push(i);
+        }
+    }
+    return starts;
+}
+
+function moveSentence(dir, select) {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) {
+        return;
+    }
+    const doc = editor.document;
+    const text = doc.getText();
+    const ends = sentenceEnds(text);
+    const starts = sentenceStarts(text, ends);
+    editor.selections = editor.selections.map(sel => {
+        const off = doc.offsetAt(sel.active);
+        let dest;
+        if (dir > 0) {
+            dest = ends.find(e => e > off);
+            if (dest === undefined) {
+                dest = text.length;
+            }
+        } else {
+            dest = undefined;
+            for (let i = starts.length - 1; i >= 0; i--) {
+                if (starts[i] < off) {
+                    dest = starts[i];
+                    break;
+                }
+            }
+            if (dest === undefined) {
+                dest = 0;
+            }
+        }
+        const pos = doc.positionAt(dest);
+        return new vscode.Selection(select ? sel.anchor : pos, pos);
+    });
+    editor.revealRange(new vscode.Range(editor.selection.active, editor.selection.active));
+}
+
 // Join a blank-line-delimited paragraph into one wrapping line.
 // Headings are boundaries: never pull \section/\subsection/\paragraph
 // (or anything on that line before a newline after `}`) into the wrap.
@@ -643,6 +713,10 @@ function activate(context) {
         vscode.commands.registerCommand('gkOutline.solo', () => soloCurrent()),
         vscode.commands.registerCommand('gkOutline.joinParagraph', () => joinParagraph()),
         vscode.commands.registerCommand('gkOutline.reflowParagraph', () => reflowParagraph()),
+        vscode.commands.registerCommand('gkOutline.sentenceForward', () => moveSentence(1, false)),
+        vscode.commands.registerCommand('gkOutline.sentenceBackward', () => moveSentence(-1, false)),
+        vscode.commands.registerCommand('gkOutline.sentenceForwardSelect', () => moveSentence(1, true)),
+        vscode.commands.registerCommand('gkOutline.sentenceBackwardSelect', () => moveSentence(-1, true)),
         vscode.commands.registerCommand('gkOutline.syncToSkim', () => syncToSkim()),
         vscode.commands.registerCommand('gkOutline.quitGuard', () => quitGuard()),
         vscode.commands.registerCommand('gkOutline.closeGuard', () => closeGuard()),

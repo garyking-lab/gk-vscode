@@ -13,6 +13,10 @@
     "onLanguage:latex",
     "onCommand:gkOutline.joinParagraph",
     "onCommand:gkOutline.reflowParagraph",
+    "onCommand:gkOutline.sentenceForward",
+    "onCommand:gkOutline.sentenceBackward",
+    "onCommand:gkOutline.sentenceForwardSelect",
+    "onCommand:gkOutline.sentenceBackwardSelect",
     "onCommand:gkOutline.syncToSkim",
     "onCommand:gkOutline.quitGuard",
     "onCommand:gkOutline.closeGuard",
@@ -43,6 +47,22 @@
       {
         "command": "gkOutline.reflowParagraph",
         "title": "GK Outline: Reflow paragraph (hard-wrap to current view)"
+      },
+      {
+        "command": "gkOutline.sentenceForward",
+        "title": "GK Outline: Next sentence"
+      },
+      {
+        "command": "gkOutline.sentenceBackward",
+        "title": "GK Outline: Previous sentence"
+      },
+      {
+        "command": "gkOutline.sentenceForwardSelect",
+        "title": "GK Outline: Select to next sentence"
+      },
+      {
+        "command": "gkOutline.sentenceBackwardSelect",
+        "title": "GK Outline: Select to previous sentence"
       },
       {
         "command": "gkOutline.syncToSkim",

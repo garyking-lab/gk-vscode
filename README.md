@@ -96,12 +96,30 @@ trying to do; open a fold for the keys and details.
 <tr><td><code>Cmd+Shift+E</code></td><td>Sidebar: files (Explorer)</td></tr>
 <tr><td><code>Cmd+\</code></td><td>Split the editor</td></tr>
 <tr><td><code>Cmd+1</code> / <code>Cmd+2</code></td><td>Move to the left / right split</td></tr>
-<tr><td><code>Ctrl+G</code></td><td>Go to line</td></tr>
-<tr><td><code>Cmd+Shift+O</code></td><td>Jump to a heading/symbol in this file</td></tr>
 <tr><td><code>Ctrl+`</code></td><td>Show/hide the terminal</td></tr>
 <tr><td><code>Ctrl+Shift+G</code></td><td>Git (source control)</td></tr>
 <tr><td><code>Cmd+Q</code></td><td>Quit — only if pressed twice within 1.5s</td></tr></tbody>
 </table>
+</details>
+
+<details>
+<summary><strong>Move around</strong> — file · line · word · sentence · heading</summary>
+<p>Word wrap is on, so a “line” here is the <strong>wrapped</strong> line you see, not the whole physical line (that can be a whole paragraph). Hold <code>Shift</code> with any of these to select.</p>
+<table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>Cmd+Up</code> / <code>Cmd+Down</code></td><td>Start / end of the file</td></tr>
+<tr><td><code>Cmd+Left</code> / <code>Cmd+Right</code></td><td>Start / end of this wrapped line</td></tr>
+<tr><td><code>Ctrl+A</code> / <code>Ctrl+E</code></td><td>Same as <code>Cmd+Left</code> / <code>Cmd+Right</code> (Emacs)</td></tr>
+<tr><td><code>Option+Left</code> / <code>Option+Right</code></td><td>Previous / next word</td></tr>
+<tr><td><code>Ctrl+Option+A</code> / <code>Ctrl+Option+E</code></td><td>Previous / next sentence (Emacs <code>M-a</code> / <code>M-e</code>)</td></tr>
+<tr><td><code>Ctrl+G</code></td><td>Go to a line number</td></tr>
+<tr><td><code>Cmd+Shift+O</code></td><td>Jump to a heading or symbol in this file</td></tr>
+<tr><td>Page Up / Page Down</td><td>One screen (on a MacBook: <code>Fn+Up</code> / <code>Fn+Down</code>)</td></tr>
+<tr><td><code>Ctrl+Up</code> / <code>Ctrl+Down</code></td><td>Scroll without moving the cursor</td></tr>
+</tbody>
+</table>
+<p>File, line, and word are stock VS Code. Sentence is this repo (Option+A / Option+E type å and é on a Mac, so the keys are <code>Ctrl+Option</code>). Click the status bar <code>Ln …, Col …</code> for the same go-to-line box as <code>Ctrl+G</code>.</p>
 </details>
 
 <details>
@@ -258,7 +276,7 @@ git diff</code></pre>
 
 <details>
 <summary><strong>What this repo changes in stock VS Code</strong> — for when something behaves differently than the docs say</summary>
-<p>Keys added or changed (all in <code>vscode/keybindings.json</code>): <code>Cmd+S</code> builds in <code>.tex</code>; <code>Cmd+Q</code> twice; <code>Cmd+W</code> closes the file (twice to close the window); <code>Cmd+Delete</code> to the wrapped-line start; <code>Ctrl+J</code> / <code>Ctrl+Shift+J</code> paragraph join/reflow; <code>Ctrl+Up/Down</code> scroll; <code>Option+Cmd+Q</code> / <code>H</code> toggles; <code>Option+Cmd+1 2 3 0 O A T</code> outline; <code>Option+Cmd+R</code> recipes; <code>Option+Cmd+V</code> Typora (markdown/text); <code>Option+'</code> quotes. <code>Option+Cmd+B</code>, <code>V</code>, <code>J</code>, <code>C</code>, <code>M</code>, <code>[</code>, <code>]</code> and the <code>Cmd+L</code> chords are LaTeX Workshop’s own.</p>
+<p>Keys added or changed (all in <code>vscode/keybindings.json</code>): <code>Cmd+S</code> builds in <code>.tex</code>; <code>Cmd+Q</code> twice; <code>Cmd+W</code> closes the file (twice to close the window); <code>Cmd+Delete</code> to the wrapped-line start; <code>Ctrl+J</code> / <code>Ctrl+Shift+J</code> paragraph join/reflow; <code>Ctrl+Option+A</code> / <code>E</code> previous / next sentence; <code>Ctrl+Up/Down</code> scroll; <code>Option+Cmd+Q</code> / <code>H</code> toggles; <code>Option+Cmd+1 2 3 0 O A T</code> outline; <code>Option+Cmd+R</code> recipes; <code>Option+Cmd+V</code> Typora (markdown/text); <code>Option+'</code> quotes. <code>Option+Cmd+B</code>, <code>V</code>, <code>J</code>, <code>C</code>, <code>M</code>, <code>[</code>, <code>]</code> and the <code>Cmd+L</code> chords are LaTeX Workshop’s own. File / line / word movement is stock VS Code (<code>Cmd+Up</code> / <code>Down</code>, <code>Cmd+Left</code> / <code>Right</code>, <code>Option+Left</code> / <code>Right</code>).</p>
 <p>Settings (all in <code>vscode/settings.json</code>): word wrap on everywhere; quick suggestions, inline suggestions, and occurrence highlight off; built-in Copilot / Chat hidden (<code>chat.disableAIFeatures</code>); Claude Code prefers a new editor tab (<code>claudeCode.preferredLocation</code>); sticky scroll (max 3 lines); word-level diffs; <code>build/</code> excluded from search; the Source Control icon does not flash a progress spinner; untrusted files open without asking; theme follows the Mac (Visual Studio Light / Dark); zoom 2. LaTeX Workshop: latexmk default, <code>build/</code> aux dir, PDF beside the <code>.tex</code>, Skim as viewer, bad-box warnings hidden.</p>
 <p>Porting from IQSS.emacs: <a href="docs/EMACS_PORT.md"><code>docs/EMACS_PORT.md</code></a>.</p>
 </details>

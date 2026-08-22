@@ -161,6 +161,28 @@
       "command": "gkOutline.reflowParagraph",
       "when": "editorTextFocus && !editorReadonly"
     },
+    // Sentence (Emacs M-a / M-e). Option+A/E are Mac dead keys, so
+    // Ctrl+Option. Shift extends the selection.
+    {
+      "key": "ctrl+alt+a",
+      "command": "gkOutline.sentenceBackward",
+      "when": "editorTextFocus"
+    },
+    {
+      "key": "ctrl+alt+e",
+      "command": "gkOutline.sentenceForward",
+      "when": "editorTextFocus"
+    },
+    {
+      "key": "ctrl+alt+shift+a",
+      "command": "gkOutline.sentenceBackwardSelect",
+      "when": "editorTextFocus"
+    },
+    {
+      "key": "ctrl+alt+shift+e",
+      "command": "gkOutline.sentenceForwardSelect",
+      "when": "editorTextFocus"
+    },
     // Scroll the view without moving the cursor (Emacs C-up / C-down).
     {
       "key": "ctrl+up",
