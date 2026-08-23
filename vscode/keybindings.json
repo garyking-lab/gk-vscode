@@ -150,7 +150,9 @@
       "when": "editorTextFocus && !editorReadonly && (editorLangId == markdown || editorLangId == plaintext)"
     },
     // Join the blank-line paragraph under the cursor (or the selection
-    // if it already spans lines). Stock Join Lines only joins two lines.
+    // if it already spans lines). In .tex / .md, stop at headings,
+    // environments/fences, display math, lists, and the other
+    // structural divisions. Stock Join Lines only joins two lines.
     {
       "key": "ctrl+j",
       "command": "gkOutline.joinParagraph",

@@ -219,16 +219,173 @@ const RIGID_ENVS = new Set([
     'tabular', 'tabular*', 'tabularx', 'tabulary', 'longtable'
 ]);
 
-function isHeadingLine(text) {
-    return HEADING_CMD_RE.test(text);
-}
-
 function isBlankLine(text) {
     return text.trim() === '';
 }
 
 function isLatexDoc(doc) {
     return doc.languageId === 'latex';
+}
+
+function isMarkdownDoc(doc) {
+    return doc.languageId === 'markdown' || doc.languageId === 'mdx';
+}
+
+const MD_ATX_RE = /^ {0,3}#{1,6}(\s|$)/;
+const MD_SETEXT_RE = /^ {0,3}(?:=+|-+)\s*$/;
+const MD_HR_RE = /^ {0,3}(?:(?:-[\s-]*){3,}|(?:\*[\s*]*){3,}|(?:_[\s_]*){3,})$/;
+const MD_FENCE_RE = /^ {0,3}(`{3,}|~{3,})/;
+const MD_ITEM_RE = /^ {0,3}([-*+]|\d+[.)])(\s+\[[ xX]\])?\s+/;
+const MD_QUOTE_RE = /^ {0,3}>/;
+const MD_TABLE_RE = /^\s*\|/;
+const MD_HTML_RE = /^\s*(<\/?[A-Za-z][\w:-]*|<!--|-->)/;
+const MD_DEF_RE = /^ {0,3}(\[[^\]]+\]|\[\^[^\]]+\])\s*:/;
+const MD_FRONT_RE = /^---\s*$/;
+
+function peelMdQuote(text) {
+    let t = text;
+    while (MD_QUOTE_RE.test(t)) {
+        t = t.replace(/^ {0,3}>\s?/, '');
+    }
+    return t;
+}
+
+function isLatexHeading(text) {
+    return HEADING_CMD_RE.test(text);
+}
+
+function isMdAtxHeading(text) {
+    return MD_ATX_RE.test(text);
+}
+
+function isMdSetextUnderline(text) {
+    const t = text.trim();
+    return t.length >= 2 && MD_SETEXT_RE.test(text);
+}
+
+function isFrontMatterRule(doc, line) {
+    if (line < 0 || line >= doc.lineCount || !MD_FRONT_RE.test(doc.lineAt(line).text)) {
+        return false;
+    }
+    if (line === 0) {
+        return true;
+    }
+    if (!MD_FRONT_RE.test(doc.lineAt(0).text)) {
+        return false;
+    }
+    for (let i = 1; i < line; i++) {
+        if (MD_FRONT_RE.test(doc.lineAt(i).text)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+function isHeadingAt(doc, line) {
+    if (line < 0 || line >= doc.lineCount) {
+        return false;
+    }
+    const text = doc.lineAt(line).text;
+    if (isLatexDoc(doc)) {
+        return isLatexHeading(text);
+    }
+    if (!isMarkdownDoc(doc)) {
+        return false;
+    }
+    if (isMdAtxHeading(text)) {
+        return true;
+    }
+    if (isMdSetextUnderline(text) && !isFrontMatterRule(doc, line)) {
+        return true;
+    }
+    if (!isBlankLine(text) && line + 1 < doc.lineCount
+        && isMdSetextUnderline(doc.lineAt(line + 1).text)
+        && !isFrontMatterRule(doc, line + 1)) {
+        return true;
+    }
+    return false;
+}
+
+function isMdFenceLine(text) {
+    return MD_FENCE_RE.test(text);
+}
+
+function isMdHrLine(text) {
+    return MD_HR_RE.test(text);
+}
+
+function isMdItemLine(text) {
+    return MD_ITEM_RE.test(peelMdQuote(text));
+}
+
+function isMdQuoteLine(text) {
+    return MD_QUOTE_RE.test(text);
+}
+
+function isMdTableLine(text) {
+    return MD_TABLE_RE.test(text) || /^\S.*\|.+\|/.test(text);
+}
+
+function isMdHtmlBoundary(text) {
+    return MD_HTML_RE.test(text);
+}
+
+function isMdDefLine(text) {
+    return MD_DEF_RE.test(text);
+}
+
+function mdFenceInfo(text) {
+    const m = text.match(MD_FENCE_RE);
+    if (!m) {
+        return null;
+    }
+    return { ch: m[1][0], len: m[1].length };
+}
+
+function isInsideMdFence(doc, line) {
+    let open = null;
+    for (let i = 0; i < line && i < doc.lineCount; i++) {
+        const info = mdFenceInfo(doc.lineAt(i).text);
+        if (!info) {
+            continue;
+        }
+        if (!open) {
+            open = info;
+        } else if (info.ch === open.ch && info.len >= open.len) {
+            open = null;
+        }
+    }
+    return !!open;
+}
+
+function isInsideFrontMatter(doc, line) {
+    if (doc.lineCount === 0 || !MD_FRONT_RE.test(doc.lineAt(0).text) || line <= 0) {
+        return false;
+    }
+    for (let i = 1; i < line && i < doc.lineCount; i++) {
+        if (MD_FRONT_RE.test(doc.lineAt(i).text)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+function isInsideHtmlComment(doc, line) {
+    let open = false;
+    for (let i = 0; i < line && i < doc.lineCount; i++) {
+        const t = doc.lineAt(i).text;
+        if (t.includes('<!--')) {
+            open = true;
+        }
+        if (t.includes('-->')) {
+            open = false;
+        }
+    }
+    return open;
+}
+
+function stripMdLead(text) {
+    return peelMdQuote(text).replace(MD_ITEM_RE, '').trim();
 }
 
 // Code on a line, stopping at an unescaped %. Used so `% \begin{...}`
@@ -259,6 +416,20 @@ function isEndLine(text) {
 
 function isItemLine(text) {
     return ITEM_LINE_RE.test(codePart(text));
+}
+
+function isItemAt(doc, line) {
+    if (line < 0 || line >= doc.lineCount) {
+        return false;
+    }
+    const text = doc.lineAt(line).text;
+    if (isLatexDoc(doc)) {
+        return isItemLine(text);
+    }
+    if (isMarkdownDoc(doc)) {
+        return isMdItemLine(text);
+    }
+    return false;
 }
 
 function isCommentLine(text) {
@@ -339,7 +510,11 @@ function innermostEnv(doc, line) {
 function isInsideDisplayMath(doc, line) {
     const state = { display: null };
     for (let i = 0; i < line && i < doc.lineCount; i++) {
-        applyDisplayDelims(state, codePart(doc.lineAt(i).text));
+        if (isMarkdownDoc(doc) && (isInsideMdFence(doc, i) || isMdFenceLine(doc.lineAt(i).text))) {
+            continue;
+        }
+        const raw = isLatexDoc(doc) ? codePart(doc.lineAt(i).text) : doc.lineAt(i).text;
+        applyDisplayDelims(state, raw);
     }
     return !!state.display;
 }
@@ -347,32 +522,73 @@ function isInsideDisplayMath(doc, line) {
 // Display math and equation/align/verbatim/tabular bodies keep their
 // line breaks. itemize/quote/etc. still join, but stop at \begin/\end.
 function joinForbidden(doc, line) {
-    if (!isLatexDoc(doc) || line < 0 || line >= doc.lineCount) {
+    if (line < 0 || line >= doc.lineCount) {
         return false;
     }
     if (isInsideDisplayMath(doc, line)) {
         return true;
     }
-    const env = innermostEnv(doc, line);
-    return !!(env && isRigidEnv(env));
+    if (isLatexDoc(doc)) {
+        const env = innermostEnv(doc, line);
+        return !!(env && isRigidEnv(env));
+    }
+    if (isMarkdownDoc(doc)) {
+        return isInsideMdFence(doc, line) || isInsideFrontMatter(doc, line)
+            || isInsideHtmlComment(doc, line) || isMdTableLine(doc.lineAt(line).text);
+    }
+    return false;
 }
 
-function isHardBoundary(doc, text) {
-    if (isBlankLine(text) || isHeadingLine(text)) {
+function isHardBoundary(doc, line) {
+    if (line < 0 || line >= doc.lineCount) {
         return true;
     }
-    if (!isLatexDoc(doc)) {
-        return false;
+    const text = doc.lineAt(line).text;
+    if (isBlankLine(text) || isHeadingAt(doc, line)) {
+        return true;
     }
-    return isCommentLine(text) || isBeginLine(text) || isEndLine(text) || isDisplayFenceLine(text);
+    if (isLatexDoc(doc)) {
+        return isCommentLine(text) || isBeginLine(text) || isEndLine(text) || isDisplayFenceLine(text);
+    }
+    if (isMarkdownDoc(doc)) {
+        return isMdFenceLine(text) || isMdHrLine(text) || isDisplayFenceLine(text)
+            || isMdTableLine(text) || isMdHtmlBoundary(text) || isMdDefLine(text);
+    }
+    return false;
 }
 
-function isParagraphStop(doc, text) {
-    return isHardBoundary(doc, text);
+function isParagraphStop(doc, line) {
+    return isHardBoundary(doc, line);
+}
+
+function mdQuoteMismatch(doc, a, b) {
+    return isMarkdownDoc(doc)
+        && isMdQuoteLine(doc.lineAt(a).text) !== isMdQuoteLine(doc.lineAt(b).text);
+}
+
+function skipWhenJoining(doc, line) {
+    const raw = doc.lineAt(line).text;
+    if (isHeadingAt(doc, line)) {
+        return true;
+    }
+    if (isLatexDoc(doc)) {
+        return isBeginLine(raw) || isEndLine(raw) || isDisplayFenceLine(raw) || isCommentLine(raw);
+    }
+    if (isMarkdownDoc(doc)) {
+        return isMdFenceLine(raw) || isMdHrLine(raw) || isDisplayFenceLine(raw)
+            || isMdTableLine(raw) || isMdHtmlBoundary(raw) || isMdDefLine(raw);
+    }
+    return false;
+}
+
+function joinPart(doc, raw, first) {
+    if (isMarkdownDoc(doc) && !first) {
+        return stripMdLead(raw);
+    }
+    return raw.trim();
 }
 
 function paragraphBounds(doc, sel) {
-    const latex = isLatexDoc(doc);
     let startLine;
     let endLine;
     if (!sel.isEmpty && sel.start.line !== sel.end.line) {
@@ -381,27 +597,28 @@ function paragraphBounds(doc, sel) {
         if (sel.end.character === 0) {
             endLine -= 1;
         }
-        while (startLine <= endLine && isParagraphStop(doc, doc.lineAt(startLine).text)) {
+        while (startLine <= endLine && isParagraphStop(doc, startLine)) {
             startLine++;
         }
-        while (endLine >= startLine && isParagraphStop(doc, doc.lineAt(endLine).text)) {
+        while (endLine >= startLine && isParagraphStop(doc, endLine)) {
             endLine--;
         }
         for (let i = startLine; i <= endLine; i++) {
             const t = doc.lineAt(i).text;
-            if (joinForbidden(doc, i) || (latex && (isBeginLine(t) || isEndLine(t) || isDisplayFenceLine(t)))) {
+            if (joinForbidden(doc, i) || skipWhenJoining(doc, i)
+                || (isLatexDoc(doc) && (isBeginLine(t) || isEndLine(t) || isDisplayFenceLine(t)))) {
                 return null;
             }
         }
     } else {
         let line = sel.active.line;
-        if (line < doc.lineCount && isHeadingLine(doc.lineAt(line).text)) {
+        if (line < doc.lineCount && isHeadingAt(doc, line)) {
             line++;
-            while (line < doc.lineCount && isBlankLine(doc.lineAt(line).text)) {
+            while (line < doc.lineCount && (isBlankLine(doc.lineAt(line).text) || isHeadingAt(doc, line))) {
                 line++;
             }
         }
-        if (line >= doc.lineCount || isParagraphStop(doc, doc.lineAt(line).text)) {
+        if (line >= doc.lineCount || isParagraphStop(doc, line)) {
             return null;
         }
         if (joinForbidden(doc, line)) {
@@ -410,18 +627,15 @@ function paragraphBounds(doc, sel) {
         startLine = line;
         endLine = line;
         while (startLine > 0) {
-            const prev = doc.lineAt(startLine - 1).text;
-            if (isHardBoundary(doc, prev)) {
-                break;
-            }
-            if (latex && isItemLine(doc.lineAt(startLine).text)) {
+            if (isHardBoundary(doc, startLine - 1) || isItemAt(doc, startLine)
+                || mdQuoteMismatch(doc, startLine, startLine - 1)) {
                 break;
             }
             startLine--;
         }
         while (endLine < doc.lineCount - 1) {
-            const next = doc.lineAt(endLine + 1).text;
-            if (isHardBoundary(doc, next) || (latex && isItemLine(next))) {
+            if (isHardBoundary(doc, endLine + 1) || isItemAt(doc, endLine + 1)
+                || mdQuoteMismatch(doc, endLine, endLine + 1)) {
                 break;
             }
             endLine++;
@@ -433,11 +647,10 @@ function paragraphBounds(doc, sel) {
     const indent = (doc.lineAt(startLine).text.match(/^\s*/) || [''])[0];
     const parts = [];
     for (let i = startLine; i <= endLine; i++) {
-        const raw = doc.lineAt(i).text;
-        if (isHeadingLine(raw) || (latex && (isBeginLine(raw) || isEndLine(raw) || isDisplayFenceLine(raw) || isCommentLine(raw)))) {
+        if (skipWhenJoining(doc, i)) {
             continue;
         }
-        const t = raw.trim();
+        const t = joinPart(doc, doc.lineAt(i).text, parts.length === 0);
         if (t) {
             parts.push(t);
         }
@@ -525,10 +738,11 @@ function moveSentence(dir, select) {
 }
 
 // Join a blank-line-delimited paragraph into one wrapping line.
-// In .tex, also stop at headings, \begin/\end, display math (\[ \] $$),
-// and comment lines; do not join inside equation/align/verbatim/tabular.
-// \item starts a new paragraph so list items are not merged. Inline
-// $...$ / \(...\) is ordinary text. Ctrl+J is bound to this.
+// In .tex: headings, \begin/\end, display math, comments, \item; no join
+// inside equation/align/verbatim/tabular. In .md: ATX/setext headings,
+// thematic breaks, fences, tables, HTML, link defs, list items, $$;
+// no join inside fences, front matter, or display math. Inline $...$
+// is ordinary text. Ctrl+J is bound to this.
 async function joinParagraph() {
     const editor = vscode.window.activeTextEditor;
     if (!editor) {

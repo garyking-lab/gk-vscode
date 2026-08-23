@@ -158,7 +158,7 @@ trying to do; open a fold for the keys and details.
 <tbody><tr><td><code>Ctrl+J</code></td><td>Join this paragraph into one wrapping line</td></tr>
 <tr><td><code>Ctrl+Shift+J</code></td><td>Reflow: hard-wrap that paragraph where it wraps on screen</td></tr></tbody>
 </table>
-<p>Both use the blank-line paragraph under the cursor, or a multi-line selection. In <code>.tex</code>, a heading line is never included (<code>\part</code> … <code>\subparagraph</code>, starred or not). Text still on the heading line stays with the heading. <code>\begin</code> / <code>\end</code>, display math (<code>\[</code> <code>\]</code> <code>$$</code>), and comment lines are also boundaries; equation / align / verbatim / tabular bodies are left alone; <code>\item</code> starts a new paragraph. Inline <code>$...$</code> joins with the surrounding sentence. In other languages, only blank lines are boundaries.</p>
+<p>Both use the blank-line paragraph under the cursor, or a multi-line selection. In <code>.tex</code>, headings, <code>\begin</code> / <code>\end</code>, display math (<code>\[</code> <code>\]</code> <code>$$</code>), and comments are boundaries; equation / align / verbatim / tabular bodies are left alone; <code>\item</code> starts a new paragraph. In markdown, the same idea: ATX / setext headings, <code>---</code> rules, fenced code, tables, HTML, and link definitions are boundaries; list items stay separate; fences, front matter, and <code>$$</code> display math are not joined. Inline <code>$...$</code> joins with the surrounding sentence. In other languages, only blank lines are boundaries.</p>
 </details>
 
 ## 3 · LaTeX
@@ -266,7 +266,7 @@ git diff</code></pre>
 <tr><td><code>vscode/snippets/</code></td><td><code>q</code> → LaTeX quotation marks in <code>.tex</code></td></tr>
 <tr><td><code>vscode/extensions.txt</code></td><td>Extensions to install, including Claude Code — not GitHub Copilot</td></tr>
 <tr><td><code>cspell/custom-dictionary-user.txt</code></td><td>Personal dictionary</td></tr>
-<tr><td><code>extensions/gk.gk-outline/</code></td><td>Outline folding, heading/footnote style, join/reflow, Cmd+Q / Cmd+W guards</td></tr>
+<tr><td><code>extensions/gk.gk-outline/</code></td><td>Outline folding, heading/footnote style, join/reflow, sentence movement, Cmd+Q / Cmd+W guards</td></tr>
 <tr><td><code>skim/Go to Source.applescript</code></td><td>Skim → VS Code (Scripts menu)</td></tr>
 <tr><td><code>install.sh</code> / <code>capture.sh</code></td><td>Repo → Mac / Mac → repo</td></tr>
 <tr><td><code>scripts/patch-lw-diagnostics.py</code></td><td>Cite/ref underline = the key only</td></tr>
