@@ -1095,9 +1095,72 @@ function updateAllVisible() {
     }
 }
 
+function countWords(text) {
+    const t = text.replace(/\s+/g, ' ').trim();
+    if (!t) {
+        return 0;
+    }
+    return t.split(' ').length;
+}
+
+function orderedRange(sel) {
+    const pts = [sel.start, sel.end, sel.anchor, sel.active];
+    let min = pts[0];
+    let max = pts[0];
+    for (const p of pts) {
+        if (p.isBefore(min)) {
+            min = p;
+        }
+        if (p.isAfter(max)) {
+            max = p;
+        }
+    }
+    return new vscode.Range(min, max);
+}
+
+function selectionWordCount(editor, selections) {
+    let n = 0;
+    for (const sel of selections || editor.selections) {
+        const range = orderedRange(sel);
+        if (range.isEmpty) {
+            continue;
+        }
+        n += countWords(editor.document.getText(range));
+    }
+    return n;
+}
+
+function createSelectionWordCountItem() {
+    // Left: the right-hand Ln/Col item grows to "N selected" when you
+    // drag downward and can shove a Right-aligned count into the overflow.
+    const item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 1);
+    item.tooltip = 'Words in the highlight (source text)';
+    const refresh = (editor, selections) => {
+        editor = editor || vscode.window.activeTextEditor;
+        if (!editor) {
+            item.hide();
+            return;
+        }
+        const n = selectionWordCount(editor, selections);
+        const hasRange = (selections || editor.selections).some(sel => !orderedRange(sel).isEmpty);
+        if (!hasRange) {
+            item.hide();
+            return;
+        }
+        item.text = n === 1 ? '1 word' : `${n} words`;
+        item.show();
+    };
+    return { item, refresh };
+}
+
 function activate(context) {
     let timer = null;
+    const selWords = createSelectionWordCountItem();
+    selWords.refresh();
     context.subscriptions.push(
+        selWords.item,
+        vscode.window.onDidChangeTextEditorSelection(e => selWords.refresh(e.textEditor, e.selections)),
+        vscode.window.onDidChangeActiveTextEditor(ed => selWords.refresh(ed)),
         vscode.languages.registerFoldingRangeProvider({ language: 'latex' }, provider),
         vscode.commands.registerCommand('gkOutline.foldLevel1', () => applyLevel(0)),
         vscode.commands.registerCommand('gkOutline.foldLevel2', () => applyLevel(HIERARCHY.indexOf('subsection'))),

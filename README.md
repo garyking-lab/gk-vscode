@@ -36,7 +36,7 @@ trying to do; open a fold for the keys and details.
 <table>
 <thead><tr><th>Item</th><th>What it is</th></tr></thead>
 <tbody><tr><td><code>0</code> / warnings / info</td><td>Problems. Click or <code>Cmd+Shift+M</code>. Many LaTeX warnings are noise.</td></tr>
-<tr><td>Word count</td><td>Words in this file (source, so <code>\cite{...}</code> counts).</td></tr>
+<tr><td>Word count</td><td>Whole file in markdown (status bar, left). Highlight any text: <strong>N words</strong> appears on the left of the status bar (source, so <code>\cite{...}</code> counts).</td></tr>
 <tr><td><code>Ln …, Col …</code></td><td>Cursor. Click or <code>Ctrl+G</code>. A large column means a long wrapped line.</td></tr>
 <tr><td><code>UTF-8</code> / <code>LF</code></td><td>Leave these on a Mac.</td></tr>
 <tr><td><code>LaTeX</code></td><td>Language mode. Must say LaTeX for <code>.tex</code> or the LaTeX keys do not apply.</td></tr>
@@ -266,7 +266,7 @@ git diff</code></pre>
 <tr><td><code>vscode/snippets/</code></td><td><code>q</code> → LaTeX quotation marks in <code>.tex</code></td></tr>
 <tr><td><code>vscode/extensions.txt</code></td><td>Extensions to install, including Claude Code — not GitHub Copilot</td></tr>
 <tr><td><code>cspell/custom-dictionary-user.txt</code></td><td>Personal dictionary</td></tr>
-<tr><td><code>extensions/gk.gk-outline/</code></td><td>Outline folding, heading/footnote style, join/reflow, sentence movement, Cmd+Q / Cmd+W guards</td></tr>
+<tr><td><code>extensions/gk.gk-outline/</code></td><td>Outline folding, heading/footnote style, join/reflow, sentence movement, selection word count, Cmd+Q / Cmd+W guards</td></tr>
 <tr><td><code>skim/Go to Source.applescript</code></td><td>Skim → VS Code (Scripts menu)</td></tr>
 <tr><td><code>install.sh</code> / <code>capture.sh</code></td><td>Repo → Mac / Mac → repo</td></tr>
 <tr><td><code>scripts/patch-lw-diagnostics.py</code></td><td>Cite/ref underline = the key only</td></tr>

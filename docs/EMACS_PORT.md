@@ -16,6 +16,7 @@ and sometimes in `extensions/gk.gk-outline/`, `install.sh`, or `skim/`.
 | Move: file / line / word | **Stock VS Code.** `Cmd+Up` / `Down` file; `Cmd+Left` / `Right` (or `Ctrl+A` / `E`) wrapped line; `Option+Left` / `Right` word. |
 | Sentence (`M-a` / `M-e`) | **Ported.** `Ctrl+,` / `Ctrl+.` (Magnet already owns `Ctrl+Option+E`). Shift selects. |
 | Word-level diffs | **Ported.** `diffEditor.diffAlgorithm` = `advanced`; wraps. |
+| Word count in region (`M-=`) | **Ported.** Highlight text; the left side of the status bar shows *N words*. |
 | Unfill / fill | **Ported.** `Ctrl+J` join; `Ctrl+Shift+J` reflow to the current view. In `.tex`, headings, `\begin`/`\end`, display math, comments, and `\item` are boundaries; equation/align/verbatim/tabular bodies are not joined. In markdown, headings, rules, fences, tables, HTML, link defs, and list items are the matching boundaries. |
 | Spell checking (jinx) | Code Spell Checker + dictionary. LTeX+ on markdown/html/text, off `.tex`. |
 | Markdown preview | `Cmd+Shift+V` is VS Code’s preview (not pandoc). Typora: `Option+Cmd+V` (same key as “view PDF” in LaTeX). |
