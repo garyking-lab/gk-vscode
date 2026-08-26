@@ -149,6 +149,13 @@
       "args": "Open in Typora",
       "when": "editorTextFocus && !editorReadonly && (editorLangId == markdown || editorLangId == plaintext)"
     },
+    // Insert another file's text at the cursor (Emacs C-x i). Chord so
+    // Ctrl+X alone is not cut — on a Mac that is Cmd+X.
+    {
+      "key": "ctrl+x i",
+      "command": "gkOutline.insertFile",
+      "when": "editorTextFocus && !editorReadonly"
+    },
     // Join the blank-line paragraph under the cursor (or the selection
     // if it already spans lines). In .tex / .md, stop at headings,
     // environments/fences, display math, lists, and the other

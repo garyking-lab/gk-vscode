@@ -84,10 +84,11 @@ trying to do; open a fold for the keys and details.
 ## 2 · Everyday editing (any file)
 
 <details>
-<summary><strong>Files, panes, terminal, git</strong> — <code>Cmd+P</code> <code>S</code> <code>W</code> <code>B</code> <code>\</code> · <code>Ctrl+`</code> · <code>Ctrl+Shift+G</code></summary>
+<summary><strong>Files, panes, terminal, git</strong> — <code>Cmd+P</code> <code>S</code> <code>W</code> <code>B</code> <code>\</code> · <code>Ctrl+X I</code> · <code>Ctrl+`</code> · <code>Ctrl+Shift+G</code></summary>
 <table>
 <thead><tr><th>Key</th><th>What it does</th></tr></thead>
 <tbody><tr><td><code>Cmd+P</code></td><td>Open a file by typing part of its name</td></tr>
+<tr><td><code>Ctrl+X</code> then <code>I</code></td><td>Insert another file’s text at the cursor (does not open it)</td></tr>
 <tr><td><code>Cmd+Shift+P</code></td><td>Command Palette — run any command by name</td></tr>
 <tr><td><code>Cmd+S</code></td><td>Save (in <code>.tex</code>: also builds the PDF)</td></tr>
 <tr><td><code>Cmd+W</code></td><td>Close the file (twice if that would close the window)</td></tr>
@@ -134,7 +135,7 @@ trying to do; open a fold for the keys and details.
 </details>
 
 <details>
-<summary><strong>Editing text</strong> — undo, comment, lines, rename, delete, scroll, suggestions</summary>
+<summary><strong>Editing text</strong> — undo, comment, lines, insert file, rename, delete, scroll, suggestions</summary>
 <table>
 <thead><tr><th>Key</th><th>What it does</th></tr></thead>
 <tbody><tr><td><code>Cmd+Z</code> / <code>Cmd+Shift+Z</code></td><td>Undo / redo</td></tr>
@@ -143,6 +144,7 @@ trying to do; open a fold for the keys and details.
 <tr><td><code>Option+Up/Down</code></td><td>Move the current line</td></tr>
 <tr><td><code>Option+Shift+Up/Down</code></td><td>Duplicate the current line</td></tr>
 <tr><td><code>F2</code></td><td>Rename this symbol everywhere</td></tr>
+<tr><td><code>Ctrl+X</code> then <code>I</code></td><td>Insert another file’s text at the cursor (Emacs <code>C-x i</code>)</td></tr>
 <tr><td><code>Cmd+Delete</code></td><td>Delete to the start of the <strong>wrapped</strong> line (not the whole physical line)</td></tr>
 <tr><td><code>Ctrl+Up</code> / <code>Ctrl+Down</code></td><td>Scroll without moving the cursor</td></tr>
 <tr><td><code>Option+Cmd+Q</code></td><td>Toggle the dropdown suggestion popup (off by default)</td></tr>
@@ -266,7 +268,7 @@ git diff</code></pre>
 <tr><td><code>vscode/snippets/</code></td><td><code>q</code> → LaTeX quotation marks in <code>.tex</code></td></tr>
 <tr><td><code>vscode/extensions.txt</code></td><td>Extensions to install, including Claude Code — not GitHub Copilot</td></tr>
 <tr><td><code>cspell/custom-dictionary-user.txt</code></td><td>Personal dictionary</td></tr>
-<tr><td><code>extensions/gk.gk-outline/</code></td><td>Outline folding, heading/footnote style, join/reflow, sentence movement, selection word count, Cmd+Q / Cmd+W guards</td></tr>
+<tr><td><code>extensions/gk.gk-outline/</code></td><td>Outline folding, heading/footnote style, join/reflow, sentence movement, insert file, selection word count, Cmd+Q / Cmd+W guards</td></tr>
 <tr><td><code>skim/Go to Source.applescript</code></td><td>Skim → VS Code (Scripts menu)</td></tr>
 <tr><td><code>install.sh</code> / <code>capture.sh</code></td><td>Repo → Mac / Mac → repo</td></tr>
 <tr><td><code>scripts/patch-lw-diagnostics.py</code></td><td>Cite/ref underline = the key only</td></tr>
@@ -276,7 +278,7 @@ git diff</code></pre>
 
 <details>
 <summary><strong>What this repo changes in stock VS Code</strong> — for when something behaves differently than the docs say</summary>
-<p>Keys added or changed (all in <code>vscode/keybindings.json</code>): <code>Cmd+S</code> builds in <code>.tex</code>; <code>Cmd+Q</code> twice; <code>Cmd+W</code> closes the file (twice to close the window); <code>Cmd+Delete</code> to the wrapped-line start; <code>Ctrl+J</code> / <code>Ctrl+Shift+J</code> paragraph join/reflow; <code>Ctrl+,</code> / <code>Ctrl+.</code> previous / next sentence; <code>Ctrl+Up/Down</code> scroll; <code>Option+Cmd+Q</code> / <code>H</code> toggles; <code>Option+Cmd+1 2 3 0 O A T</code> outline; <code>Option+Cmd+R</code> recipes; <code>Option+Cmd+V</code> Typora (markdown/text); <code>Option+'</code> quotes. <code>Option+Cmd+B</code>, <code>V</code>, <code>J</code>, <code>C</code>, <code>M</code>, <code>[</code>, <code>]</code> and the <code>Cmd+L</code> chords are LaTeX Workshop’s own. File / line / word movement is stock VS Code (<code>Cmd+Up</code> / <code>Down</code>, <code>Cmd+Left</code> / <code>Right</code>, <code>Option+Left</code> / <code>Right</code>).</p>
+<p>Keys added or changed (all in <code>vscode/keybindings.json</code>): <code>Cmd+S</code> builds in <code>.tex</code>; <code>Cmd+Q</code> twice; <code>Cmd+W</code> closes the file (twice to close the window); <code>Cmd+Delete</code> to the wrapped-line start; <code>Ctrl+X</code> then <code>I</code> insert file; <code>Ctrl+J</code> / <code>Ctrl+Shift+J</code> paragraph join/reflow; <code>Ctrl+,</code> / <code>Ctrl+.</code> previous / next sentence; <code>Ctrl+Up/Down</code> scroll; <code>Option+Cmd+Q</code> / <code>H</code> toggles; <code>Option+Cmd+1 2 3 0 O A T</code> outline; <code>Option+Cmd+R</code> recipes; <code>Option+Cmd+V</code> Typora (markdown/text); <code>Option+'</code> quotes. <code>Option+Cmd+B</code>, <code>V</code>, <code>J</code>, <code>C</code>, <code>M</code>, <code>[</code>, <code>]</code> and the <code>Cmd+L</code> chords are LaTeX Workshop’s own. File / line / word movement is stock VS Code (<code>Cmd+Up</code> / <code>Down</code>, <code>Cmd+Left</code> / <code>Right</code>, <code>Option+Left</code> / <code>Right</code>).</p>
 <p>Settings (all in <code>vscode/settings.json</code>): word wrap on everywhere; quick suggestions, inline suggestions, and occurrence highlight off; built-in Copilot / Chat hidden (<code>chat.disableAIFeatures</code>); Claude Code prefers a new editor tab (<code>claudeCode.preferredLocation</code>); sticky scroll (max 3 lines); word-level diffs; <code>build/</code> excluded from search; the Source Control icon does not flash a progress spinner; untrusted files open without asking; theme follows the Mac (Visual Studio Light / Dark); zoom 2. LaTeX Workshop: latexmk default, <code>build/</code> aux dir, PDF beside the <code>.tex</code>, Skim as viewer, bad-box warnings hidden.</p>
 <p>Porting from IQSS.emacs: <a href="docs/EMACS_PORT.md"><code>docs/EMACS_PORT.md</code></a>.</p>
 </details>

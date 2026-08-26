@@ -11,6 +11,7 @@
   "main": "./extension.js",
   "activationEvents": [
     "onLanguage:latex",
+    "onCommand:gkOutline.insertFile",
     "onCommand:gkOutline.joinParagraph",
     "onCommand:gkOutline.reflowParagraph",
     "onCommand:gkOutline.sentenceForward",
@@ -39,6 +40,10 @@
       {
         "command": "gkOutline.solo",
         "title": "GK Outline: Solo the heading that contains the cursor"
+      },
+      {
+        "command": "gkOutline.insertFile",
+        "title": "GK Outline: Insert file at cursor"
       },
       {
         "command": "gkOutline.joinParagraph",

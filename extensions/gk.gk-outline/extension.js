@@ -737,6 +737,44 @@ function moveSentence(dir, select) {
     editor.revealRange(new vscode.Range(editor.selection.active, editor.selection.active));
 }
 
+// Insert another file's text at the cursor (Emacs C-x i). Replaces a
+// highlight. UTF-8; strips a leading BOM.
+async function insertFile() {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor || editor.document.isClosed) {
+        return;
+    }
+    let defaultUri;
+    if (editor.document.uri.scheme === 'file') {
+        defaultUri = vscode.Uri.joinPath(editor.document.uri, '..');
+    } else if (vscode.workspace.workspaceFolders?.[0]) {
+        defaultUri = vscode.workspace.workspaceFolders[0].uri;
+    }
+    const picked = await vscode.window.showOpenDialog({
+        canSelectMany: false,
+        canSelectFiles: true,
+        canSelectFolders: false,
+        defaultUri,
+        openLabel: 'Insert',
+        title: 'Insert file at cursor'
+    });
+    if (!picked || !picked.length || editor.document.isClosed) {
+        return;
+    }
+    let text;
+    try {
+        const bytes = await vscode.workspace.fs.readFile(picked[0]);
+        text = Buffer.from(bytes).toString('utf8');
+        if (text.charCodeAt(0) === 0xFEFF) {
+            text = text.slice(1);
+        }
+    } catch (err) {
+        vscode.window.showErrorMessage(`Could not read ${picked[0].fsPath}: ${err.message}`);
+        return;
+    }
+    await editor.edit(edit => edit.replace(editor.selection, text));
+}
+
 // Join a blank-line-delimited paragraph into one wrapping line.
 // In .tex: headings, \begin/\end, display math, comments, \item; no join
 // inside equation/align/verbatim/tabular. In .md: ATX/setext headings,
@@ -1166,6 +1204,7 @@ function activate(context) {
         vscode.commands.registerCommand('gkOutline.foldLevel2', () => applyLevel(HIERARCHY.indexOf('subsection'))),
         vscode.commands.registerCommand('gkOutline.foldLevel3', () => applyLevel(HIERARCHY.indexOf('subsubsection'))),
         vscode.commands.registerCommand('gkOutline.solo', () => soloCurrent()),
+        vscode.commands.registerCommand('gkOutline.insertFile', () => insertFile()),
         vscode.commands.registerCommand('gkOutline.joinParagraph', () => joinParagraph()),
         vscode.commands.registerCommand('gkOutline.reflowParagraph', () => reflowParagraph()),
         vscode.commands.registerCommand('gkOutline.sentenceForward', () => moveSentence(1, false)),
