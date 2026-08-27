@@ -167,7 +167,7 @@ trying to do; open a fold for the keys and details.
 
 <details>
 <summary><strong>Build</strong> — <code>Cmd+S</code> daily · <code>Option+Cmd+B</code> now · <code>R</code> recipe · <code>C</code> clean</summary>
-<p>A <code>.tex</code> file must show <strong>LaTeX</strong> on the status bar. Default recipe is <strong>latexmk</strong>, which runs <code>ltx --noskim</code>: same engine detection, aux-in-<code>build/</code>, and “only as many passes as needed” as the terminal <code>ltx</code>, without raising Skim. <code>% !TEX program = xelatex</code> is still used by <code>ltx</code> to pick the engine; it is <em>not</em> used as a one-shot <code>xelatex</code> on save (that left Beamer page counters as <code>4&nbsp;/&nbsp;1</code>).</p>
+<p>A <code>.tex</code> file must show <strong>LaTeX</strong> on the status bar. Default recipe is <strong>latexmk</strong>, which runs <code>ltx --noskim</code>: same engine detection, aux-in-<code>build/</code>, and “only as many passes as needed” as the terminal <code>ltx</code>, without raising Skim. <code>% !TEX program = xelatex</code> is still used by <code>ltx</code> to pick the engine; it is <em>not</em> used as a one-shot <code>xelatex</code> on save (that left Beamer page counters as <code>4&nbsp;/&nbsp;1</code>). This works for a single <code>.tex</code> opened on its own (no folder), including files on Google Drive.</p>
 <table>
 <thead><tr><th>Key</th><th>What it does</th></tr></thead>
 <tbody><tr><td><code>Cmd+S</code></td><td>Save and build (<code>ltx --noskim</code>)</td></tr>
