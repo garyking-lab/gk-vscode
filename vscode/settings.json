@@ -114,7 +114,7 @@
             "command": "/bin/sh",
             "args": [
                 "-c",
-                "export PATH=\"$HOME/bin:/Library/TeX/texbin:$PATH\"; exec ltx --noskim \"$0\"",
+                "export PATH=\"$HOME/bin:/Library/TeX/texbin:$PATH\"; ltx --noskim \"$0\"; st=$?; [ $st -eq 0 ] && skim-ensure \"$PWD/$0.pdf\"; exit $st",
                 "%DOCFILE%"
             ],
             "env": {

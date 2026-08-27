@@ -1,0 +1,37 @@
+#!/bin/bash
+# skim-ensure <pdf> — make sure Skim is showing this PDF.
+#
+# Run by the VS Code latexmk recipe after a successful `ltx --noskim` build.
+# Skim auto-reloads a document it already has open, so in that case this does
+# nothing at all — in particular it must not raise Skim, which is why the
+# recipe uses --noskim in the first place. Only when Skim lacks the document
+# (not running, or that PDF closed) is it opened, and then it comes to front,
+# since an invisible first open would look like the build did nothing.
+set -euo pipefail
+
+[ $# -eq 1 ] || { echo "usage: skim-ensure <pdf>" >&2; exit 2; }
+pdf=$1
+[ -f "$pdf" ] || exit 0   # no PDF (failed build passed us anyway) — not our error
+
+# Resolve symlinks so the comparison with Skim's own path never misses
+# (e.g. /tmp vs /private/tmp).
+pdf=$(cd "$(dirname "$pdf")" && pwd -P)/$(basename "$pdf")
+
+if pgrep -xq Skim; then
+  shown=$(osascript - "$pdf" <<'APPLESCRIPT'
+on run argv
+  tell application "Skim"
+    repeat with d in documents
+      try
+        if POSIX path of (get file of d) is item 1 of argv then return "yes"
+      end try
+    end repeat
+  end tell
+  return "no"
+end run
+APPLESCRIPT
+  )
+  [ "$shown" = "yes" ] && exit 0
+fi
+
+exec open -a Skim "$pdf"

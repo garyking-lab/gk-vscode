@@ -46,6 +46,10 @@ cp "$REPO_DIR/vscode/keybindings.json" "$CODE_USER/keybindings.json"
 cp "$REPO_DIR/vscode/tasks.json"       "$CODE_USER/tasks.json"
 cp "$REPO_DIR"/vscode/snippets/*       "$CODE_USER/snippets/"
 
+echo "==> Installing skim-ensure (build opens Skim only when the PDF is not shown)"
+mkdir -p "$HOME/bin"
+install -m 0755 "$REPO_DIR/bin/skim-ensure" "$HOME/bin/skim-ensure"
+
 echo "==> Installing cSpell custom dictionary"
 mkdir -p "$HOME/.cspell"
 cp "$REPO_DIR/cspell/custom-dictionary-user.txt" "$HOME/.cspell/"
