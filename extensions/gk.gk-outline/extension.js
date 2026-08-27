@@ -1191,6 +1191,50 @@ function createSelectionWordCountItem() {
     return { item, refresh };
 }
 
+function buildLatexOnSave(doc) {
+    if (doc.languageId !== 'latex' || doc.uri.scheme !== 'file') {
+        return;
+    }
+    // Workshop's own on-save build skips root discovery and silently
+    // does nothing if it missed \documentclass at startup (lone file,
+    // Google Drive). latex-workshop.build looks again.
+    void vscode.commands.executeCommand('latex-workshop.build');
+}
+
+// ---- smart TeX quotes ----------------------------------------------------
+// `` opens a quotation, '' closes it. The choice is positional, the way Emacs
+// tex-mode's tex-insert-quote decides it: a quote following whitespace or an
+// opening delimiter opens; anything else closes. No state is kept, so the
+// behavior is identical on a reopened file or a mid-paragraph edit.
+const QUOTE_OPENS_AFTER = /[\s([{~\-`]/;
+
+async function insertQuote() {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) {
+        return;
+    }
+    const doc = editor.document;
+    await editor.edit(e => {
+        for (const sel of editor.selections) {
+            if (!sel.isEmpty) {
+                e.replace(sel, '``' + doc.getText(sel) + "''");
+                continue;
+            }
+            const before = doc.lineAt(sel.start.line).text.slice(0, sel.start.character);
+            // An odd run of backslashes means this quote is an accent, not a
+            // quotation: \"o is o-umlaut. Leave it as a literal " character.
+            const backslashes = (before.match(/\\*$/) || [''])[0].length;
+            if (backslashes % 2 === 1) {
+                e.insert(sel.start, '"');
+                continue;
+            }
+            const prev = before.slice(-1);
+            const opens = prev === '' || QUOTE_OPENS_AFTER.test(prev);
+            e.insert(sel.start, opens ? '``' : "''");
+        }
+    });
+}
+
 function activate(context) {
     let timer = null;
     const selWords = createSelectionWordCountItem();
@@ -1211,9 +1255,11 @@ function activate(context) {
         vscode.commands.registerCommand('gkOutline.sentenceBackward', () => moveSentence(-1, false)),
         vscode.commands.registerCommand('gkOutline.sentenceForwardSelect', () => moveSentence(1, true)),
         vscode.commands.registerCommand('gkOutline.sentenceBackwardSelect', () => moveSentence(-1, true)),
+        vscode.commands.registerCommand('gkOutline.insertQuote', () => insertQuote()),
         vscode.commands.registerCommand('gkOutline.syncToSkim', () => syncToSkim()),
         vscode.commands.registerCommand('gkOutline.quitGuard', () => quitGuard()),
         vscode.commands.registerCommand('gkOutline.closeGuard', () => closeGuard()),
+        vscode.workspace.onDidSaveTextDocument(buildLatexOnSave),
         vscode.window.onDidChangeActiveTextEditor(updateDecorations),
         vscode.workspace.onDidChangeTextDocument(e => {
             if (e.document.languageId !== 'latex') {

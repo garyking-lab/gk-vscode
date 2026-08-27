@@ -18,6 +18,7 @@
     "onCommand:gkOutline.sentenceBackward",
     "onCommand:gkOutline.sentenceForwardSelect",
     "onCommand:gkOutline.sentenceBackwardSelect",
+    "onCommand:gkOutline.insertQuote",
     "onCommand:gkOutline.syncToSkim",
     "onCommand:gkOutline.quitGuard",
     "onCommand:gkOutline.closeGuard",
@@ -68,6 +69,10 @@
       {
         "command": "gkOutline.sentenceBackwardSelect",
         "title": "GK Outline: Select to previous sentence"
+      },
+      {
+        "command": "gkOutline.insertQuote",
+        "title": "GK Outline: Insert TeX quote (`` opening, '' closing)"
       },
       {
         "command": "gkOutline.syncToSkim",

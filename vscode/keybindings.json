@@ -216,5 +216,13 @@
           "deleteLeft"
         ]
       }
+    },
+    // LaTeX only: " inserts `` to open a quotation and '' to close it, decided
+    // by what precedes the cursor (see gkOutline.insertQuote). \" stays a
+    // literal quote so accents like \"o keep working.
+    {
+      "key": "shift+'",
+      "command": "gkOutline.insertQuote",
+      "when": "editorTextFocus && !editorReadonly && editorLangId == latex && !suggestWidgetVisible && !renameInputVisible"
     }
 ]
