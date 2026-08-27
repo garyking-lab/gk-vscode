@@ -170,7 +170,7 @@
             "command": "/bin/sh",
             "args": [
                 "-c",
-                "mkdir -p \"$0/build\" && pdflatex -synctex=1 -interaction=nonstopmode -file-line-error -output-directory=\"$0/build\" \"$1.tex\"; st=$?; /bin/cp -f \"$0/build/$2.pdf\" \"$0/\"; /bin/cp -f \"$0/build/$2.synctex.gz\" \"$0/\" 2>/dev/null; command -v mdimport >/dev/null && mdimport \"$0/$2.pdf\" \"$0/$2.synctex.gz\" >/dev/null 2>&1; exit $st",
+                "mkdir -p \"$0/build\" && pdflatex -synctex=1 -interaction=nonstopmode -file-line-error -output-directory=\"$0/build\" \"$1.tex\"; st=$?; /bin/cp -f \"$0/build/$2.pdf\" \"$0/.$2.pdf.gktmp\" && /bin/mv -f \"$0/.$2.pdf.gktmp\" \"$0/$2.pdf\"; /bin/cp -f \"$0/build/$2.synctex.gz\" \"$0/\" 2>/dev/null; command -v mdimport >/dev/null && mdimport \"$0/$2.pdf\" \"$0/$2.synctex.gz\" >/dev/null 2>&1; exit $st",
                 "%DIR%",
                 "%DOC%",
                 "%DOCFILE%"
@@ -184,7 +184,7 @@
             "command": "/bin/sh",
             "args": [
                 "-c",
-                "mkdir -p \"$0/build\" && xelatex -synctex=1 -interaction=nonstopmode -file-line-error -output-directory=\"$0/build\" \"$1.tex\"; st=$?; /bin/cp -f \"$0/build/$2.pdf\" \"$0/\"; /bin/cp -f \"$0/build/$2.synctex.gz\" \"$0/\" 2>/dev/null; command -v mdimport >/dev/null && mdimport \"$0/$2.pdf\" \"$0/$2.synctex.gz\" >/dev/null 2>&1; exit $st",
+                "mkdir -p \"$0/build\" && xelatex -synctex=1 -interaction=nonstopmode -file-line-error -output-directory=\"$0/build\" \"$1.tex\"; st=$?; /bin/cp -f \"$0/build/$2.pdf\" \"$0/.$2.pdf.gktmp\" && /bin/mv -f \"$0/.$2.pdf.gktmp\" \"$0/$2.pdf\"; /bin/cp -f \"$0/build/$2.synctex.gz\" \"$0/\" 2>/dev/null; command -v mdimport >/dev/null && mdimport \"$0/$2.pdf\" \"$0/$2.synctex.gz\" >/dev/null 2>&1; exit $st",
                 "%DIR%",
                 "%DOC%",
                 "%DOCFILE%"
