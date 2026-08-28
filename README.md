@@ -154,6 +154,16 @@ trying to do; open a fold for the keys and details.
 </details>
 
 <details>
+<summary><strong>Format</strong> — <code>Cmd+K Cmd+F</code> selection · <code>Option+Shift+F</code> file</summary>
+<table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody><tr><td><code>Cmd+K Cmd+F</code></td><td>Re-indent the selection with <code>latexindent</code> (select a section or a Beamer frame first)</td></tr>
+<tr><td><code>Option+Shift+F</code></td><td>Re-indent the whole file</td></tr></tbody>
+</table>
+<p>Structure only: <code>latexindent</code> indents nested <code>frame</code> / <code>block</code> / <code>itemize</code> / <code>columns</code> environments and leaves your line breaks and wording alone (its line-rewrapping <code>-m</code> mode stays off — reflow prose with <code>Ctrl+Shift+J</code> instead). Runs LaTeX Workshop's formatter, enabled by <code>latex-workshop.formatting.latex: "latexindent"</code> in <code>vscode/settings.json</code>; the <code>latexindent</code> binary comes from gk-mac-setup's Brewfile.</p>
+</details>
+
+<details>
 <summary><strong>Paragraphs</strong> — <code>Ctrl+J</code> join · <code>Ctrl+Shift+J</code> reflow</summary>
 <table>
 <thead><tr><th>Key</th><th>What it does</th></tr></thead>
@@ -278,7 +288,7 @@ git diff</code></pre>
 
 <details>
 <summary><strong>What this repo changes in stock VS Code</strong> — for when something behaves differently than the docs say</summary>
-<p>Keys added or changed (all in <code>vscode/keybindings.json</code>): <code>Cmd+S</code> builds in <code>.tex</code>; <code>Cmd+Q</code> twice; <code>Cmd+W</code> closes the file (twice to close the window); <code>Cmd+Delete</code> to the wrapped-line start; <code>Ctrl+X</code> then <code>I</code> insert file; <code>Ctrl+J</code> / <code>Ctrl+Shift+J</code> paragraph join/reflow; <code>Ctrl+,</code> / <code>Ctrl+.</code> previous / next sentence; <code>Ctrl+Up/Down</code> scroll; <code>Option+Cmd+Q</code> / <code>H</code> toggles; <code>Option+Cmd+1 2 3 0 O A T</code> outline; <code>Option+Cmd+R</code> recipes; <code>Option+Cmd+V</code> Typora (markdown/text); <code>Option+'</code> quotes. <code>Option+Cmd+B</code>, <code>V</code>, <code>J</code>, <code>C</code>, <code>M</code>, <code>[</code>, <code>]</code> and the <code>Cmd+L</code> chords are LaTeX Workshop’s own. File / line / word movement is stock VS Code (<code>Cmd+Up</code> / <code>Down</code>, <code>Cmd+Left</code> / <code>Right</code>, <code>Option+Left</code> / <code>Right</code>).</p>
+<p>Keys added or changed (all in <code>vscode/keybindings.json</code>): <code>Cmd+S</code> builds in <code>.tex</code>; <code>Cmd+Q</code> twice; <code>Cmd+W</code> closes the file (twice to close the window); <code>Cmd+Delete</code> to the wrapped-line start; <code>Ctrl+X</code> then <code>I</code> insert file; <code>Ctrl+J</code> / <code>Ctrl+Shift+J</code> paragraph join/reflow; <code>Cmd+K Cmd+F</code> / <code>Option+Shift+F</code> format selection/file (latexindent); <code>Ctrl+,</code> / <code>Ctrl+.</code> previous / next sentence; <code>Ctrl+Up/Down</code> scroll; <code>Option+Cmd+Q</code> / <code>H</code> toggles; <code>Option+Cmd+1 2 3 0 O A T</code> outline; <code>Option+Cmd+R</code> recipes; <code>Option+Cmd+V</code> Typora (markdown/text); <code>Option+'</code> quotes. <code>Option+Cmd+B</code>, <code>V</code>, <code>J</code>, <code>C</code>, <code>M</code>, <code>[</code>, <code>]</code> and the <code>Cmd+L</code> chords are LaTeX Workshop’s own. File / line / word movement is stock VS Code (<code>Cmd+Up</code> / <code>Down</code>, <code>Cmd+Left</code> / <code>Right</code>, <code>Option+Left</code> / <code>Right</code>).</p>
 <p>Settings (all in <code>vscode/settings.json</code>): word wrap on everywhere; quick suggestions, inline suggestions, and occurrence highlight off; built-in Copilot / Chat hidden (<code>chat.disableAIFeatures</code>); Claude Code prefers a new editor tab (<code>claudeCode.preferredLocation</code>); sticky scroll (max 3 lines); word-level diffs; <code>build/</code> excluded from search; the Source Control icon does not flash a progress spinner; untrusted files open without asking; theme follows the Mac (Visual Studio Light / Dark); zoom 2. LaTeX Workshop: latexmk default, <code>build/</code> aux dir, PDF beside the <code>.tex</code>, Skim as viewer, bad-box warnings hidden.</p>
 <p>Porting from IQSS.emacs: <a href="docs/EMACS_PORT.md"><code>docs/EMACS_PORT.md</code></a>.</p>
 </details>
