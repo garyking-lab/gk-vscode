@@ -212,7 +212,7 @@ trying to do; open a fold for the keys and details.
 <tr><td><code>Option+Cmd+2</code></td><td>Also open section intros (before the first subsection)</td></tr>
 <tr><td><code>Option+Cmd+3</code></td><td>Also open subsection intros</td></tr>
 <tr><td><code>Option+Cmd+A</code></td><td>Open everything</td></tr>
-<tr><td><code>Option+Cmd+T</code></td><td>Toggle the body under the cursor</td></tr>
+<tr><td><code>Option+Cmd+T</code></td><td>Toggle the body under the cursor (opening also opens folds nested inside it, e.g. the abstract)</td></tr>
 <tr><td><code>Option+Cmd+0</code> or <code>O</code></td><td>Solo: only the heading that contains the cursor stays open</td></tr>
 <tr><td><code>Option+Cmd+[</code> / <code>]</code></td><td>Promote / demote the heading under the cursor (<code>\subsection</code> ↔ <code>\section</code>)</td></tr></tbody>
 </table>

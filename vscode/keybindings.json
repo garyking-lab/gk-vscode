@@ -115,7 +115,7 @@
     // Toggle the section under the cursor open/closed ("t" for toggle)
     {
       "key": "alt+cmd+t",
-      "command": "editor.toggleFold",
+      "command": "gkOutline.toggleFold",
       "when": "editorTextFocus"
     },
     // Solo: collapse every other heading body, leave this one open.

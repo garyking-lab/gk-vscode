@@ -1235,6 +1235,33 @@ async function insertQuote() {
     });
 }
 
+// ---- smart fold toggle -----------------------------------------------------
+// Option+Cmd+T. editor.toggleFold opens only the outermost level, so a nested
+// fold VS Code remembered as collapsed (the abstract inside the
+// \begin{document} block, a subsection inside a section) stays shut and the
+// region looks broken. Opening here unfolds recursively; closing folds just
+// the innermost region, like the stock toggle.
+async function toggleFoldSmart() {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) {
+        return;
+    }
+    if (editor.document.languageId !== 'latex') {
+        await vscode.commands.executeCommand('editor.toggleFold');
+        return;
+    }
+    const cursor = editor.selection.active.line;
+    const nextVisible = editor.visibleRanges.some(r =>
+        r.start.line <= cursor + 1 && cursor + 1 <= r.end.line);
+    if (!nextVisible) {
+        await vscode.commands.executeCommand('editor.unfoldRecursively',
+            { selectionLines: [cursor] });
+    } else {
+        await vscode.commands.executeCommand('editor.fold',
+            { levels: 1, selectionLines: [cursor] });
+    }
+}
+
 function activate(context) {
     let timer = null;
     const selWords = createSelectionWordCountItem();
@@ -1255,6 +1282,7 @@ function activate(context) {
         vscode.commands.registerCommand('gkOutline.sentenceBackward', () => moveSentence(-1, false)),
         vscode.commands.registerCommand('gkOutline.sentenceForwardSelect', () => moveSentence(1, true)),
         vscode.commands.registerCommand('gkOutline.sentenceBackwardSelect', () => moveSentence(-1, true)),
+        vscode.commands.registerCommand('gkOutline.toggleFold', () => toggleFoldSmart()),
         vscode.commands.registerCommand('gkOutline.insertQuote', () => insertQuote()),
         vscode.commands.registerCommand('gkOutline.syncToSkim', () => syncToSkim()),
         vscode.commands.registerCommand('gkOutline.quitGuard', () => quitGuard()),

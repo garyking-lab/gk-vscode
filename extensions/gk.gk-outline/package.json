@@ -18,6 +18,7 @@
     "onCommand:gkOutline.sentenceBackward",
     "onCommand:gkOutline.sentenceForwardSelect",
     "onCommand:gkOutline.sentenceBackwardSelect",
+    "onCommand:gkOutline.toggleFold",
     "onCommand:gkOutline.insertQuote",
     "onCommand:gkOutline.syncToSkim",
     "onCommand:gkOutline.quitGuard",
@@ -69,6 +70,10 @@
       {
         "command": "gkOutline.sentenceBackwardSelect",
         "title": "GK Outline: Select to previous sentence"
+      },
+      {
+        "command": "gkOutline.toggleFold",
+        "title": "GK Outline: Toggle fold (opens nested folds too)"
       },
       {
         "command": "gkOutline.insertQuote",
