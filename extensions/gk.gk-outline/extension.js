@@ -1262,6 +1262,29 @@ async function toggleFoldSmart() {
     }
 }
 
+// ---- kill to end of visible line -------------------------------------------
+// Ctrl+K. The default deleteAllRight works on the LOGICAL line, which in this
+// setup is a whole paragraph (paragraphs are joined to one line and soft-
+// wrapped). Emacs visual-line-mode semantics instead: delete to the end of
+// the wrapped line, saving the text to the clipboard so it can be yanked
+// back; at the end of a line, delete forward (joining lines at a physical
+// end). Consecutive kills do not append, unlike a real kill ring.
+async function killVisibleLine() {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) {
+        return;
+    }
+    await vscode.commands.executeCommand('cursorEndSelect');
+    const sels = editor.selections;
+    if (sels.some(s => !s.isEmpty)) {
+        const text = sels.map(s => editor.document.getText(s)).join('\n');
+        await vscode.env.clipboard.writeText(text);
+        await editor.edit(e => sels.forEach(s => { if (!s.isEmpty) e.delete(s); }));
+    } else {
+        await vscode.commands.executeCommand('deleteRight');
+    }
+}
+
 function activate(context) {
     let timer = null;
     const selWords = createSelectionWordCountItem();
@@ -1282,6 +1305,7 @@ function activate(context) {
         vscode.commands.registerCommand('gkOutline.sentenceBackward', () => moveSentence(-1, false)),
         vscode.commands.registerCommand('gkOutline.sentenceForwardSelect', () => moveSentence(1, true)),
         vscode.commands.registerCommand('gkOutline.sentenceBackwardSelect', () => moveSentence(-1, true)),
+        vscode.commands.registerCommand('gkOutline.killVisibleLine', () => killVisibleLine()),
         vscode.commands.registerCommand('gkOutline.toggleFold', () => toggleFoldSmart()),
         vscode.commands.registerCommand('gkOutline.insertQuote', () => insertQuote()),
         vscode.commands.registerCommand('gkOutline.syncToSkim', () => syncToSkim()),

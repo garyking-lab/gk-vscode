@@ -18,6 +18,7 @@
     "onCommand:gkOutline.sentenceBackward",
     "onCommand:gkOutline.sentenceForwardSelect",
     "onCommand:gkOutline.sentenceBackwardSelect",
+    "onCommand:gkOutline.killVisibleLine",
     "onCommand:gkOutline.toggleFold",
     "onCommand:gkOutline.insertQuote",
     "onCommand:gkOutline.syncToSkim",
@@ -70,6 +71,10 @@
       {
         "command": "gkOutline.sentenceBackwardSelect",
         "title": "GK Outline: Select to previous sentence"
+      },
+      {
+        "command": "gkOutline.killVisibleLine",
+        "title": "GK Outline: Kill to end of visible (wrapped) line"
       },
       {
         "command": "gkOutline.toggleFold",

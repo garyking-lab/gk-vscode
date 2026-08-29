@@ -224,5 +224,19 @@
       "key": "shift+'",
       "command": "gkOutline.insertQuote",
       "when": "editorTextFocus && !editorReadonly && editorLangId == latex && !suggestWidgetVisible && !renameInputVisible"
+        },
+    // Ctrl+K: kill to end of the VISIBLE (wrapped) line, like Emacs
+    // visual-line-mode; killed text goes to the clipboard. The default
+    // deleteAllRight kills the whole logical line = a whole joined paragraph.
+    {
+      "key": "ctrl+k",
+      "command": "gkOutline.killVisibleLine",
+      "when": "editorTextFocus && !editorReadonly"
+        },
+    // Cmd+Shift+K (delete line) deletes a whole joined paragraph with no
+    // clipboard copy — unbound; delete a paragraph by selecting (Cmd+L) first.
+    {
+      "key": "shift+cmd+k",
+      "command": "-editor.action.deleteLines"
     }
 ]
