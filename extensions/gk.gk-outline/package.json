@@ -18,6 +18,7 @@
     "onCommand:gkOutline.sentenceBackward",
     "onCommand:gkOutline.sentenceForwardSelect",
     "onCommand:gkOutline.sentenceBackwardSelect",
+    "onCommand:gkOutline.prettyHeadings",
     "onCommand:gkOutline.killVisibleLine",
     "onCommand:gkOutline.toggleFold",
     "onCommand:gkOutline.insertQuote",
@@ -71,6 +72,10 @@
       {
         "command": "gkOutline.sentenceBackwardSelect",
         "title": "GK Outline: Select to previous sentence"
+      },
+      {
+        "command": "gkOutline.prettyHeadings",
+        "title": "GK Outline: Toggle pretty headings (hide LaTeX scaffolding on heading lines)"
       },
       {
         "command": "gkOutline.killVisibleLine",

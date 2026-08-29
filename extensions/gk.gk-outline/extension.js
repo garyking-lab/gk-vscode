@@ -1107,6 +1107,83 @@ function footnoteRanges(doc) {
     return ranges;
 }
 
+// ---- pretty headings ---------------------------------------------------------
+// On heading lines, hide the LaTeX scaffolding (\section{ … } \label{ … })
+// and render: level glyph, the title (already bold+colored by the level
+// decorations), and the label dimmed. The line whose cursor is on it shows
+// raw code, so editing is normal. Toggle with gkOutline.prettyHeadings.
+let prettyOn = true;
+let concealDeco = null;
+let labelDeco = null;
+const LEVEL_GLYPH = ['¶ ', '¶ ', '§ ', '§§ ', '§§§ ', '¶ ', '¶ ', '▸ '];
+let glyphDecos = null;
+
+function ensurePrettyDecos() {
+    if (concealDeco) {
+        return;
+    }
+    // near-zero font size + zero opacity: the hidden text takes ~no width and
+    // paints nothing (negative letter-spacing smudged glyphs on top of each
+    // other). Clicking into it lands the caret there, which reveals the line.
+    // !important: the level decorations inject their own font-size (1.15em
+    // headings) via the same textDecoration trick, and whichever class the
+    // cascade favors would win — the conceal must always out-rank them.
+    concealDeco = vscode.window.createTextEditorDecorationType({
+        textDecoration: 'none; font-size: 0.001em !important; opacity: 0 !important'
+    });
+    labelDeco = vscode.window.createTextEditorDecorationType({
+        opacity: '0.45', fontStyle: 'italic', fontWeight: 'normal',
+        textDecoration: 'none; margin-left: 1ch'   // breathing room after the title
+    });
+    glyphDecos = LEVEL_GLYPH.map(g => vscode.window.createTextEditorDecorationType({
+        before: { contentText: g, color: new vscode.ThemeColor('descriptionForeground') }
+    }));
+}
+
+// index of the brace that closes the one at text[open]; -1 if unbalanced
+function matchBrace(text, open) {
+    let depth = 0;
+    for (let i = open; i < text.length; i++) {
+        if (text[i] === '{') depth++;
+        else if (text[i] === '}' && --depth === 0) return i;
+    }
+    return -1;
+}
+
+const PRETTY_CMD_RE = /\\(part|chapter|section|subsection|subsubsection|paragraph|subparagraph)\*?(\[[^\]]*\])?\{|\\begin\{frame\*?\}\{|\\frametitle\{|\\label\{/g;
+
+function updatePrettyHeadings(editor, st) {
+    ensurePrettyDecos();
+    const conceal = [];
+    const labels = [];
+    const glyphs = LEVEL_GLYPH.map(() => []);
+    if (prettyOn && editor.document.languageId === 'latex') {
+        const activeLines = new Set(editor.selections.map(sel => sel.active.line));
+        for (const h of st.headings) {
+            if (activeLines.has(h.line)) continue;   // cursor here: raw code
+            const text = editor.document.lineAt(h.line).text;
+            PRETTY_CMD_RE.lastIndex = 0;
+            let m, first = true;
+            while ((m = PRETTY_CMD_RE.exec(text))) {
+                const close = matchBrace(text, PRETTY_CMD_RE.lastIndex - 1);
+                if (close < 0) continue;
+                conceal.push(new vscode.Range(h.line, m.index, h.line, PRETTY_CMD_RE.lastIndex));
+                conceal.push(new vscode.Range(h.line, close, h.line, close + 1));
+                if (m[0].startsWith('\\label{')) {
+                    labels.push(new vscode.Range(h.line, PRETTY_CMD_RE.lastIndex, h.line, close));
+                }
+                if (first && !m[0].startsWith('\\label{')) {
+                    glyphs[h.level].push(new vscode.Range(h.line, m.index, h.line, m.index));
+                    first = false;
+                }
+            }
+        }
+    }
+    editor.setDecorations(concealDeco, conceal);
+    editor.setDecorations(labelDeco, labels);
+    glyphDecos.forEach((d, i) => editor.setDecorations(d, glyphs[i]));
+}
+
 function updateDecorations(editor) {
     if (!editor || editor.document.languageId !== 'latex') {
         return;
@@ -1125,6 +1202,7 @@ function updateDecorations(editor) {
         editor.setDecorations(decos[lvl], buckets[lvl]);
     }
     editor.setDecorations(decos.footnote, footnoteRanges(editor.document));
+    updatePrettyHeadings(editor, st);
 }
 
 function updateAllVisible() {
@@ -1292,6 +1370,7 @@ function activate(context) {
     context.subscriptions.push(
         selWords.item,
         vscode.window.onDidChangeTextEditorSelection(e => selWords.refresh(e.textEditor, e.selections)),
+        vscode.window.onDidChangeTextEditorSelection(e => updateDecorations(e.textEditor)),
         vscode.window.onDidChangeActiveTextEditor(ed => selWords.refresh(ed)),
         vscode.languages.registerFoldingRangeProvider({ language: 'latex' }, provider),
         vscode.commands.registerCommand('gkOutline.foldLevel1', () => applyLevel(0)),
@@ -1305,6 +1384,11 @@ function activate(context) {
         vscode.commands.registerCommand('gkOutline.sentenceBackward', () => moveSentence(-1, false)),
         vscode.commands.registerCommand('gkOutline.sentenceForwardSelect', () => moveSentence(1, true)),
         vscode.commands.registerCommand('gkOutline.sentenceBackwardSelect', () => moveSentence(-1, true)),
+        vscode.commands.registerCommand('gkOutline.prettyHeadings', () => {
+            prettyOn = !prettyOn;
+            updateDecorations(vscode.window.activeTextEditor);
+            vscode.window.setStatusBarMessage('Pretty headings ' + (prettyOn ? 'on' : 'off'), 2000);
+        }),
         vscode.commands.registerCommand('gkOutline.killVisibleLine', () => killVisibleLine()),
         vscode.commands.registerCommand('gkOutline.toggleFold', () => toggleFoldSmart()),
         vscode.commands.registerCommand('gkOutline.insertQuote', () => insertQuote()),

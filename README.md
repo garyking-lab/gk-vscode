@@ -154,6 +154,11 @@ trying to do; open a fold for the keys and details.
 </details>
 
 <details>
+<details>
+<summary><strong>Pretty headings</strong> — LaTeX scaffolding hidden on heading lines</summary>
+<p>Heading lines render as a level glyph (<code>§</code> section, <code>§§</code> subsection, <code>§§§</code> subsubsection, <code>¶</code> paragraph, <code>▸</code> Beamer frame), the bold colored title, and the label dimmed in italics — <code>\section{…}\label{…}</code> syntax shrinks to near-invisible. Put the cursor on a heading line and it shows the raw LaTeX for editing; move off and it re-renders. Toggle with <kbd>Cmd+Shift+P</kbd> → “GK Outline: Toggle pretty headings”. The hidden text is still real: search, selection, and copy see the actual source. Font size cannot vary (a VS Code decoration limit), so hierarchy shows as glyph + weight + color.</p>
+</details>
+
 <summary><strong>Format</strong> — <code>Cmd+K Cmd+F</code> selection · <code>Option+Shift+F</code> file</summary>
 <table>
 <thead><tr><th>Key</th><th>What it does</th></tr></thead>
