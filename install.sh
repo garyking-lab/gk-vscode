@@ -54,6 +54,23 @@ echo "==> Installing cSpell custom dictionary"
 mkdir -p "$HOME/.cspell"
 cp "$REPO_DIR/cspell/custom-dictionary-user.txt" "$HOME/.cspell/"
 
+# VS Code marks a locally-replaced extension folder "obsolete" and then skips
+# it at startup (every gkOutline command dies with "not found"). Unmark it.
+OBSOLETE="$HOME/.vscode/extensions/.obsolete"
+if [ -f "$OBSOLETE" ]; then
+  python3 - "$OBSOLETE" <<'PYOB'
+import json, sys
+p = sys.argv[1]
+try:
+    d = json.load(open(p))
+except Exception:
+    d = {}
+if d.pop('gk.gk-outline-0.1.0', None) is not None:
+    open(p, 'w').write(json.dumps(d))
+    print("    removed gk-outline from .obsolete")
+PYOB
+fi
+
 echo "==> Installing local gk-outline extension (Emacs outline-mode folding)"
 rm -rf "$HOME/.vscode/extensions/gk.gk-outline-0.1.0"
 mkdir -p "$HOME/.vscode/extensions"
