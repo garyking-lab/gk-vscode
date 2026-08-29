@@ -1115,6 +1115,10 @@ function footnoteRanges(doc) {
 let prettyOn = true;
 let concealDeco = null;
 let labelDeco = null;
+let afterLabelDeco = null;
+let inlineItalicDeco = null;
+let inlineBoldDeco = null;
+let inlineAlertDeco = null;
 const LEVEL_GLYPH = ['¶ ', '¶ ', '§ ', '§§ ', '§§§ ', '¶ ', '¶ ', '▸ '];
 let glyphDecos = null;
 
@@ -1135,6 +1139,15 @@ function ensurePrettyDecos() {
         opacity: '0.45', fontStyle: 'italic', fontWeight: 'normal',
         textDecoration: 'none; margin-left: 1ch'   // breathing room after the title
     });
+    // beamer label=name lives BEFORE the title in source; re-render it after
+    // the line end so it reads like a section's trailing \label
+    afterLabelDeco = vscode.window.createTextEditorDecorationType({});
+    // inline markup INSIDE heading titles: wrapper hidden, content styled
+    inlineItalicDeco = vscode.window.createTextEditorDecorationType({ fontStyle: 'italic' });
+    inlineBoldDeco = vscode.window.createTextEditorDecorationType({ fontWeight: 'bold' });
+    inlineAlertDeco = vscode.window.createTextEditorDecorationType({
+        light: { color: '#b02020' }, dark: { color: '#F48771' }
+    });
     glyphDecos = LEVEL_GLYPH.map(g => vscode.window.createTextEditorDecorationType({
         before: { contentText: g, color: new vscode.ThemeColor('descriptionForeground') }
     }));
@@ -1150,13 +1163,17 @@ function matchBrace(text, open) {
     return -1;
 }
 
-const PRETTY_CMD_RE = /\\(part|chapter|section|subsection|subsubsection|paragraph|subparagraph)\*?(\[[^\]]*\])?\{|\\begin\{frame\*?\}\{|\\frametitle\{|\\label\{/g;
+const PRETTY_CMD_RE = /\\(part|chapter|section|subsection|subsubsection|paragraph|subparagraph)\*?(\[[^\]]*\])?\{|\\begin\{frame\*?\}(\[[^\]]*\])?\{?|\\only<[^>]*>\{|\\frametitle(<[^>]*>)?\{|\\label\{/g;
 
 function updatePrettyHeadings(editor, st) {
     ensurePrettyDecos();
     const conceal = [];
     const labels = [];
+    const afterItems = [];
     const glyphs = LEVEL_GLYPH.map(() => []);
+    const italics = [];
+    const bolds = [];
+    const alerts = [];
     if (prettyOn && editor.document.languageId === 'latex') {
         const activeLines = new Set(editor.selections.map(sel => sel.active.line));
         for (const h of st.headings) {
@@ -1165,22 +1182,74 @@ function updatePrettyHeadings(editor, st) {
             PRETTY_CMD_RE.lastIndex = 0;
             let m, first = true;
             while ((m = PRETTY_CMD_RE.exec(text))) {
+                const tok = m[0];
+                if (first && !tok.startsWith('\\label{')) {
+                    glyphs[h.level].push(new vscode.Range(h.line, m.index, h.line, m.index));
+                    first = false;
+                }
+                if (tok.startsWith('\\begin{frame') && !tok.endsWith('{')) {
+                    // bare \begin{frame} or \begin{frame}[opts] — no title brace.
+                    // Conceal it all; a label=name inside the options re-renders
+                    // AFTER the line end (in source it precedes the title, where
+                    // it would read as a stray word).
+                    conceal.push(new vscode.Range(h.line, m.index, h.line, PRETTY_CMD_RE.lastIndex));
+                    const lm = /\blabel=([^,\]]+)/.exec(tok);
+                    if (lm) {
+                        const end = text.length;
+                        afterItems.push({
+                            range: new vscode.Range(h.line, end, h.line, end),
+                            renderOptions: { after: {
+                                contentText: lm[1],
+                                color: new vscode.ThemeColor('descriptionForeground'),
+                                fontStyle: 'italic',
+                                margin: '0 0 0 1ch'
+                            } }
+                        });
+                    }
+                    continue;
+                }
                 const close = matchBrace(text, PRETTY_CMD_RE.lastIndex - 1);
                 if (close < 0) continue;
                 conceal.push(new vscode.Range(h.line, m.index, h.line, PRETTY_CMD_RE.lastIndex));
                 conceal.push(new vscode.Range(h.line, close, h.line, close + 1));
-                if (m[0].startsWith('\\label{')) {
+                if (tok.startsWith('\\label{')) {
                     labels.push(new vscode.Range(h.line, PRETTY_CMD_RE.lastIndex, h.line, close));
                 }
-                if (first && !m[0].startsWith('\\label{')) {
-                    glyphs[h.level].push(new vscode.Range(h.line, m.index, h.line, m.index));
-                    first = false;
+            }
+            // inline markup inside the title: hide wrappers, style content
+            const INLINE_RE = /\\(emph|textit|textbf|alert[a-z]?)\{|\\_|\\dots\b/g;
+            let im;
+            while ((im = INLINE_RE.exec(text))) {
+                const t = im[0];
+                if (t === '\\_') {
+                    conceal.push(new vscode.Range(h.line, im.index, h.line, im.index + 1));
+                    continue;
                 }
+                if (t === '\\dots') {
+                    conceal.push(new vscode.Range(h.line, im.index, h.line, INLINE_RE.lastIndex));
+                    afterItems.push({
+                        range: new vscode.Range(h.line, im.index, h.line, im.index),
+                        renderOptions: { after: { contentText: '…' } }
+                    });
+                    continue;
+                }
+                const iclose = matchBrace(text, INLINE_RE.lastIndex - 1);
+                if (iclose < 0) continue;
+                conceal.push(new vscode.Range(h.line, im.index, h.line, INLINE_RE.lastIndex));
+                conceal.push(new vscode.Range(h.line, iclose, h.line, iclose + 1));
+                const content = new vscode.Range(h.line, INLINE_RE.lastIndex, h.line, iclose);
+                if (im[1] === 'emph' || im[1] === 'textit') italics.push(content);
+                else if (im[1] === 'textbf') bolds.push(content);
+                else alerts.push(content);
             }
         }
     }
     editor.setDecorations(concealDeco, conceal);
     editor.setDecorations(labelDeco, labels);
+    editor.setDecorations(afterLabelDeco, afterItems);
+    editor.setDecorations(inlineItalicDeco, italics);
+    editor.setDecorations(inlineBoldDeco, bolds);
+    editor.setDecorations(inlineAlertDeco, alerts);
     glyphDecos.forEach((d, i) => editor.setDecorations(d, glyphs[i]));
 }
 
