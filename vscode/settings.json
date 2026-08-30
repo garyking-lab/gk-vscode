@@ -300,7 +300,10 @@
     },
     "editor.wordWrap": "on",
     "editor.stickyScroll.enabled": true,
-    "editor.stickyScroll.maxLineCount": 3,
+    "editor.stickyScroll.maxLineCount": 5,
+    "editor.stickyScroll.defaultModel": "outlineModel",
+    "breadcrumbs.enabled": true,
+    "breadcrumbs.symbolPath": "on",
     "diffEditor.wordWrap": "on",
     "diffEditor.diffAlgorithm": "advanced",
     "search.exclude": {
