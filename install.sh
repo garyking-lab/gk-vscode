@@ -209,6 +209,9 @@ done
 echo "==> Narrowing LaTeX Workshop error underlines (cite/ref key, not whole paragraph)"
 python3 "$REPO_DIR/scripts/patch-lw-diagnostics.py"
 
+echo "==> Ref hover only inside \\ref{...} (prose words matching label names popped previews)"
+python3 "$REPO_DIR/scripts/patch-lw-hover.py"
+
 echo
 echo "Done. Quit VS Code fully and reopen it so extensions and settings reload."
 echo "Backup of previous config: $BACKUP_DIR"

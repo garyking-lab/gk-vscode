@@ -6,13 +6,13 @@
     "outline.showKeys": false,
     "[latex]": {
         "editor.wordWrap": "on",
-        "editor.defaultFoldingRangeProvider": "gk.gk-outline"
+        "editor.defaultFoldingRangeProvider": "gk.gk-outline",
+        "editor.renderLineHighlight": "gutter"
     },
     "files.associations": {
         "*.tex": "latex"
     },
     "latex-workshop.latex.recipes": [
-
         {
             "name": "pdflatex",
             "tools": [
@@ -94,7 +94,6 @@
         }
     ],
     "latex-workshop.latex.tools": [
-
         {
             "name": "biber",
             "command": "biber",
@@ -338,8 +337,34 @@
     "ltex.enabled": [
         "markdown",
         "html",
-        "plaintext"
+        "plaintext",
+        "latex",
+        "tex",
+        "bibtex",
+        "context"
     ],
     "chat.disableAIFeatures": true,
-    "claudeCode.preferredLocation": "panel"
+    "claudeCode.preferredLocation": "panel",
+    "ltex.language": "en-US",
+    "cSpell.enabledFileTypes": {
+        "latex": false
+    },
+    "ltex.dictionary": {
+        "en-US": [
+            "Kosuke",
+            "covariate",
+            "disincentivize",
+            "disincentivizes",
+            "heresthetical",
+            "ignorability",
+            "interpretability",
+            "interquartile",
+            "logit",
+            "uncontestedness",
+            "untenured"
+        ]
+    },
+    "[markdown]": {
+        "editor.renderLineHighlight": "gutter"
+    }
 }
