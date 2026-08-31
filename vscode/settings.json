@@ -367,5 +367,6 @@
     "[markdown]": {
         "editor.renderLineHighlight": "gutter"
     },
-    "latex-workshop.view.outline.floats.enabled": false
+    "latex-workshop.view.outline.floats.enabled": false,
+    "security.workspace.trust.enabled": false
 }

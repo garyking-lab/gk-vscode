@@ -102,5 +102,11 @@
         "title": "GK Outline: Close editor, or window if pressed twice"
       }
     ]
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
   }
 }
