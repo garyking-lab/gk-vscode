@@ -34,22 +34,14 @@ APPLESCRIPT
   [ "$shown" = "yes" ] && exit 0
 fi
 
-# Open where the work lives, not where the user happens to be. If a VS Code
-# window is on the currently active space (visible to Hammerspoon), open now;
-# otherwise defer: write the path to ~/.skim-pending, and the Hammerspoon
-# space watcher (gk-mac-setup hammerspoon/init.lua) opens it quietly when the
-# user returns to the writing space. Without Hammerspoon, open immediately.
-HS=/opt/homebrew/bin/hs
-if [ -x "$HS" ]; then
-  here=$("$HS" -c 'local a=hs.application.find("Code"); local ok=false
-if a then for _,w in ipairs(a:allWindows()) do if w:isStandard() then
-  local sp=hs.spaces.windowSpaces(w); local scr=w:screen()
-  if sp and sp[1] and scr and sp[1]==hs.spaces.activeSpaceOnScreen(scr) then ok=true break end
-end end end
-print(ok and 1 or 0)' 2>/dev/null | tail -1)
-  if [ "$here" != "1" ]; then
-    echo "$pdf" > "$HOME/.skim-pending"
-    exit 0
-  fi
+# Open where the work lives, not where the user happens to be. When
+# Hammerspoon runs, just write ~/.skim-pending: its pathwatcher (gk-mac-setup
+# hammerspoon/init.lua) opens the PDF immediately if a VS Code window is on
+# the active space, or on return to the writing space otherwise. Never call
+# the hs CLI from the build path — a wedged IPC once hung every build
+# (LaTeX Workshop spun forever until VS Code was killed).
+if pgrep -xq Hammerspoon; then
+  echo "$pdf" > "$HOME/.skim-pending"
+  exit 0
 fi
 exec open -a Skim "$pdf"
