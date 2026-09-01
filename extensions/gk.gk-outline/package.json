@@ -10,6 +10,7 @@
   },
   "main": "./extension.js",
   "activationEvents": [
+    "onCommand:gkOutline.debugSymbols",
     "onLanguage:latex",
     "onCommand:gkOutline.insertFile",
     "onCommand:gkOutline.joinParagraph",
@@ -29,6 +30,10 @@
   ],
   "contributes": {
     "commands": [
+      {
+        "command": "gkOutline.debugSymbols",
+        "title": "GK Outline: Debug document symbols (sticky scroll diagnosis)"
+      },
       {
         "command": "gkOutline.foldLevel1",
         "title": "GK Outline: Overview (all headings visible, all bodies folded)"

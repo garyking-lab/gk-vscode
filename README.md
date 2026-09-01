@@ -155,6 +155,11 @@ trying to do; open a fold for the keys and details.
 
 <details>
 <details>
+<summary><strong>Sticky scroll</strong> — heading chain pinned at the top; blanks under heavy folding</summary>
+<p>Sticky scroll pins the section chain (outline model; floats excluded so <code>\begin{figure}</code> never pins). Known VS Code bug, diagnosed 2026-08: <strong>large collapsed folds above the viewport make sticky scroll silently render nothing</strong> — in a folded Overview (<kbd>Option+Cmd+1</kbd>) it disappears; unfold (<kbd>Option+Cmd+0</kbd>) and it returns. Not a symbol problem: to check the provider side, run “GK Outline: Debug document symbols”, which reports what sticky/breadcrumbs receive and whether any symbol spans the viewport top.</p>
+</details>
+
+<details>
 <summary><strong>Pretty headings</strong> — LaTeX scaffolding hidden on heading lines</summary>
 <p>Heading lines render as a level glyph (<code>§</code> section, <code>§§</code> subsection, <code>§§§</code> subsubsection, <code>¶</code> paragraph, <code>▸</code> Beamer frame), the bold colored title, and the label dimmed in italics — <code>\section{…}\label{…}</code> syntax shrinks to near-invisible. Put the cursor on a heading line and it shows the raw LaTeX for editing; move off and it re-renders. Toggle with <kbd>Cmd+Shift+P</kbd> → “GK Outline: Toggle pretty headings”. The hidden text is still real: search, selection, and copy see the actual source. Font size cannot vary (a VS Code decoration limit), so hierarchy shows as glyph + weight + color.</p>
 </details>

@@ -1432,6 +1432,37 @@ async function killVisibleLine() {
     }
 }
 
+// ---- symbol diagnostics ------------------------------------------------------
+// Cmd+Shift+P → "GK Outline: Debug document symbols". Prints what the symbol
+// provider hands to sticky scroll / breadcrumbs for the active file, plus
+// whether any symbol spans the current viewport top (what sticky pins on).
+async function debugSymbols() {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) {
+        return;
+    }
+    const uri = editor.document.uri;
+    const syms = await vscode.commands.executeCommand('vscode.executeDocumentSymbolProvider', uri);
+    const out = [];
+    const top = editor.visibleRanges[0] ? editor.visibleRanges[0].start.line : 0;
+    let spanning = 0;
+    const walk = (list, depth) => {
+        for (const sy of list || []) {
+            const r = sy.range;
+            if (r.start.line <= top && top <= r.end.line) spanning++;
+            if (out.length < 40) {
+                out.push('  '.repeat(depth) + `${sy.name} [${r.start.line + 1}-${r.end.line + 1}]`);
+            }
+            walk(sy.children, depth + 1);
+        }
+    };
+    walk(syms, 0);
+    const header = `symbols: ${syms ? syms.length : 'NONE (provider returned nothing)'} top-level; ` +
+        `viewport top line ${top + 1}; symbols spanning it: ${spanning}`;
+    const doc = await vscode.workspace.openTextDocument({ content: header + '\n\n' + out.join('\n'), language: 'text' });
+    await vscode.window.showTextDocument(doc, { preview: true });
+}
+
 function activate(context) {
     let timer = null;
     const selWords = createSelectionWordCountItem();
@@ -1453,6 +1484,7 @@ function activate(context) {
         vscode.commands.registerCommand('gkOutline.sentenceBackward', () => moveSentence(-1, false)),
         vscode.commands.registerCommand('gkOutline.sentenceForwardSelect', () => moveSentence(1, true)),
         vscode.commands.registerCommand('gkOutline.sentenceBackwardSelect', () => moveSentence(-1, true)),
+        vscode.commands.registerCommand('gkOutline.debugSymbols', () => debugSymbols()),
         vscode.commands.registerCommand('gkOutline.prettyHeadings', () => {
             prettyOn = !prettyOn;
             updateDecorations(vscode.window.activeTextEditor);
