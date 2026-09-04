@@ -197,7 +197,10 @@ PYEOF
 # Remove them so every Mac ends up the same. Grammarly's editor SDK shut
 # down in Jan 2024 (the extension cannot work); LTeX became LTeX+.
 echo "==> Removing retired extensions"
-for ext in valentjn.vscode-ltex znck.grammarly GitHub.copilot; do
+# tomoki1207.pdf (in-editor PDF viewer): competes with LaTeX Workshop's
+# preview and PDFs belong to Skim here anyway; it reappears via ad hoc
+# installs, so retire it on every run.
+for ext in valentjn.vscode-ltex znck.grammarly GitHub.copilot tomoki1207.pdf; do
   if code --list-extensions 2>/dev/null | grep -qx "$ext"; then
     code --uninstall-extension "$ext" >/dev/null 2>&1 && echo "    removed $ext"
   fi
