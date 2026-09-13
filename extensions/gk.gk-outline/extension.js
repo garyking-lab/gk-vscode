@@ -11,6 +11,9 @@
 
 const vscode = require('vscode');
 const { execFile } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 
 const HIERARCHY = ['part', 'chapter', 'section', 'subsection', 'subsubsection', 'paragraph', 'subparagraph'];
 const HEADING_RE = new RegExp('^\\s*\\\\(' + HIERARCHY.join('|') + ')\\*?\\s*[\\[{]');
@@ -921,6 +924,184 @@ function syncToSkim() {
     });
 }
 
+// ---- Re-indent a frame, or a line, in context ---------------------------
+// Cmd+K Cmd+F is VS Code's Format Selection; LaTeX Workshop serves it by
+// handing latexindent the selected text ALONE. Selecting a whole frame works
+// because a frame starts at column 0. Selecting one line inside a frame does
+// not: latexindent sees a one-line document and returns it at column 0, so
+// the line is indented relative to itself, not to the frame around it.
+//
+// These two commands give latexindent the surrounding structure and then keep
+// only the lines asked for. The context is the frame around the cursor; outside
+// Beamer, the outermost environment whose \begin sits at column 0; failing
+// both, the whole document. Only leading whitespace changes, line by line, so
+// the cursor keeps its place.
+
+const LATEXINDENT_FALLBACKS = ['/opt/homebrew/bin/latexindent', '/Library/TeX/texbin/latexindent', '/usr/local/bin/latexindent'];
+
+// The OUTERMOST \begin{X} at column 0 above `line` (other than document)
+// whose matching column-0 \end{X} is at or below `line`; null when there is
+// none. Outermost, because an inner environment left at column 0 by hand is
+// exactly the kind of line these commands exist to fix — taking it as the
+// context would indent its contents relative to that mistake.
+function topLevelEnvAround(doc, line) {
+    let found = null;
+    for (let i = line; i >= 0; i--) {
+        const m = /^\\begin\{([^}]*)\}/.exec(doc.lineAt(i).text);
+        if (!m || m[1] === 'document') {
+            continue;
+        }
+        const endRe = new RegExp('^\\\\end\\{' + m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\}');
+        for (let j = i + 1; j < doc.lineCount; j++) {
+            if (endRe.test(doc.lineAt(j).text)) {
+                if (j >= line) {
+                    found = { start: i, end: j, name: m[1] };
+                }
+                break;
+            }
+        }
+    }
+    return found;
+}
+
+// The frame around `line`: the nearest \begin{frame} above it with no
+// \end{frame} in between (frames do not nest), through its \end{frame}.
+function frameAround(doc, line) {
+    const endRe = /^\s*\\end\{frame\*?\}/;
+    let start = -1;
+    for (let i = line; i >= 0; i--) {
+        const text = doc.lineAt(i).text;
+        if (FRAME_RE.test(text)) {
+            start = i;
+            break;
+        }
+        if (i < line && endRe.test(text)) {
+            return null;
+        }
+    }
+    if (start < 0) {
+        return null;
+    }
+    for (let j = start + 1; j < doc.lineCount; j++) {
+        if (endRe.test(doc.lineAt(j).text)) {
+            return { start, end: j };
+        }
+    }
+    return null;
+}
+
+function editorIndentUnit(editor) {
+    const { insertSpaces, tabSize } = editor.options;
+    return insertSpaces === false ? '\t' : ' '.repeat(typeof tabSize === 'number' ? tabSize : 4);
+}
+
+// Run latexindent on `text` (as LaTeX Workshop does: a temporary file, the
+// document's directory as the working directory, defaultIndent from the
+// editor) and resolve with the output lines. Rejects when the binary is
+// missing, fails, or changes the number of lines — it should not, since the
+// line-rewrapping -m mode is off.
+function runLatexindent(doc, text, indentUnit) {
+    const configured = vscode.workspace.getConfiguration('latex-workshop').get('formatting.latexindent.path') || 'latexindent';
+    const candidates = [configured, ...LATEXINDENT_FALLBACKS.filter(c => c !== configured)];
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gk-latexindent-'));
+    const tmpFile = path.join(tmpDir, 'in.tex');
+    fs.writeFileSync(tmpFile, text);
+    const args = ['-c', tmpDir + path.sep, tmpFile, "-y=defaultIndent: '" + indentUnit + "'"];
+    const cwd = doc.isUntitled ? os.homedir() : path.dirname(doc.fileName);
+    const cleanup = () => { try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) { /* ignore */ } };
+    const attempt = i => new Promise((resolve, reject) => {
+        execFile(candidates[i], args, { cwd, maxBuffer: 64 * 1024 * 1024 }, (err, stdout, stderr) => {
+            if (err && err.code === 'ENOENT' && i + 1 < candidates.length) {
+                return attempt(i + 1).then(resolve, reject);
+            }
+            if (err) {
+                return reject(new Error('latexindent failed: ' + (stderr || err.message).trim()));
+            }
+            resolve(stdout);
+        });
+    });
+    return attempt(0).then(stdout => {
+        const inLines = text.split(/\r?\n/);
+        const outLines = stdout.split(/\r?\n/);
+        if (inLines.length !== outLines.length) {
+            throw new Error('latexindent changed the line count (' + inLines.length + ' → ' + outLines.length + '); nothing changed');
+        }
+        return outLines;
+    }).finally(cleanup);
+}
+
+// Re-indent document lines [first, last] using the context around `line`.
+async function reindentLines(editor, first, last, what) {
+    const doc = editor.document;
+    const ctx = frameAround(doc, first) || topLevelEnvAround(doc, first) || { start: 0, end: doc.lineCount - 1 };
+    if (ctx.end < last) {
+        ctx.end = doc.lineCount - 1;
+        ctx.start = 0;
+    }
+    const text = doc.getText(new vscode.Range(ctx.start, 0, ctx.end, doc.lineAt(ctx.end).text.length));
+    let out;
+    try {
+        out = await runLatexindent(doc, text, editorIndentUnit(editor));
+    } catch (e) {
+        vscode.window.showErrorMessage(e.message);
+        return;
+    }
+    const edits = [];
+    for (let i = first; i <= last; i++) {
+        const cur = doc.lineAt(i).text;
+        const want = out[i - ctx.start];
+        if (cur === want) {
+            continue;
+        }
+        const curLead = /^\s*/.exec(cur)[0];
+        const wantLead = /^\s*/.exec(want)[0];
+        if (cur.slice(curLead.length) === want.slice(wantLead.length)) {
+            edits.push({ range: new vscode.Range(i, 0, i, curLead.length), text: wantLead });
+        } else {
+            edits.push({ range: new vscode.Range(i, 0, i, cur.length), text: want });
+        }
+    }
+    if (!edits.length) {
+        vscode.window.setStatusBarMessage(what + ' already indented', 2000);
+        return;
+    }
+    await editor.edit(b => edits.forEach(e => b.replace(e.range, e.text)), { undoStopBefore: true, undoStopAfter: true });
+    vscode.window.setStatusBarMessage('Re-indented ' + what + ' (' + edits.length + (edits.length === 1 ? ' line' : ' lines') + ' changed)', 2000);
+}
+
+// Cmd+K Shift+Cmd+F: the whole frame around the cursor (outside Beamer, the
+// enclosing top-level environment).
+async function indentFrame() {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor || !isLatexDoc(editor.document)) {
+        return;
+    }
+    const line = editor.selection.active.line;
+    const target = frameAround(editor.document, line) || topLevelEnvAround(editor.document, line);
+    if (!target) {
+        vscode.window.setStatusBarMessage('Not inside a frame or a top-level environment', 2500);
+        return;
+    }
+    await reindentLines(editor, target.start, target.end, target.name ? target.name + ' environment' : 'frame');
+}
+
+// Cmd+K Option+Cmd+F: the cursor line, or every line the selection touches,
+// indented as latexindent would place it within its frame — other lines
+// untouched.
+async function indentLines() {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor || !isLatexDoc(editor.document)) {
+        return;
+    }
+    const sel = editor.selection;
+    let last = sel.end.line;
+    if (!sel.isEmpty && sel.end.character === 0 && last > sel.start.line) {
+        last--;
+    }
+    const n = last - sel.start.line + 1;
+    await reindentLines(editor, sel.start.line, last, n === 1 ? 'line' : n + ' lines');
+}
+
 let lastQuitAt = 0;
 function quitGuard() {
     const now = Date.now();
@@ -1496,6 +1677,8 @@ function activate(context) {
         vscode.commands.registerCommand('gkOutline.syncToSkim', () => syncToSkim()),
         vscode.commands.registerCommand('gkOutline.quitGuard', () => quitGuard()),
         vscode.commands.registerCommand('gkOutline.closeGuard', () => closeGuard()),
+        vscode.commands.registerCommand('gkOutline.indentFrame', () => indentFrame()),
+        vscode.commands.registerCommand('gkOutline.indentLines', () => indentLines()),
         vscode.workspace.onDidSaveTextDocument(buildLatexOnSave),
         vscode.window.onDidChangeActiveTextEditor(updateDecorations),
         vscode.workspace.onDidChangeTextDocument(e => {

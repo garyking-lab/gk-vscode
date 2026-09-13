@@ -26,6 +26,8 @@
     "onCommand:gkOutline.syncToSkim",
     "onCommand:gkOutline.quitGuard",
     "onCommand:gkOutline.closeGuard",
+    "onCommand:gkOutline.indentFrame",
+    "onCommand:gkOutline.indentLines",
     "onStartupFinished"
   ],
   "contributes": {
@@ -105,6 +107,14 @@
       {
         "command": "gkOutline.closeGuard",
         "title": "GK Outline: Close editor, or window if pressed twice"
+      },
+      {
+        "command": "gkOutline.indentFrame",
+        "title": "GK Outline: Re-indent the frame around the cursor (latexindent)"
+      },
+      {
+        "command": "gkOutline.indentLines",
+        "title": "GK Outline: Re-indent this line (or selected lines) within its frame (latexindent)"
       }
     ]
   },

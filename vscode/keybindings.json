@@ -165,6 +165,20 @@
       "command": "gkOutline.joinParagraph",
       "when": "editorTextFocus && !editorReadonly"
     },
+    // Cmd+K Cmd+F (stock Format Selection) indents the selection relative to
+    // itself, so one line inside a frame lands at column 0. These two give
+    // latexindent the frame for context: Shift = the whole frame, Option =
+    // just this line (or the selected lines) with the rest untouched.
+    {
+      "key": "cmd+k shift+cmd+f",
+      "command": "gkOutline.indentFrame",
+      "when": "editorTextFocus && !editorReadonly && editorLangId == latex"
+    },
+    {
+      "key": "cmd+k alt+cmd+f",
+      "command": "gkOutline.indentLines",
+      "when": "editorTextFocus && !editorReadonly && editorLangId == latex"
+    },
     {
       "key": "ctrl+shift+j",
       "command": "gkOutline.reflowParagraph",
