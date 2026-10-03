@@ -3,6 +3,7 @@
     "window.zoomLevel": 2,
     "window.closeWhenEmpty": false,
     "editor.accessibilitySupport": "off",
+    "editor.minimap.enabled": false,
     "outline.showKeys": false,
     "[latex]": {
         "editor.wordWrap": "on",
