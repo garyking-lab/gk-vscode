@@ -32,6 +32,14 @@ if ! command -v code >/dev/null 2>&1; then
   fi
 fi
 
+# --settings-only: copy settings, keybindings, tasks, and snippets, and stop.
+# Safe while VS Code runs (it reloads these files from disk on change), so
+# gk-sync applies a pulled settings change at once instead of waiting for the
+# next quit (Gary, 2026-10-03: the minimap setting from his other Mac sat
+# pulled but uninstalled for a day). The rest — the gk-outline extension,
+# which VS Code marks obsolete if replaced underneath it — still waits.
+SETTINGS_ONLY=0; [ "${1:-}" = "--settings-only" ] && SETTINGS_ONLY=1
+
 echo "==> Backing up current config to $BACKUP_DIR"
 mkdir -p "$BACKUP_DIR"
 for f in settings.json keybindings.json tasks.json; do
@@ -45,6 +53,7 @@ cp "$REPO_DIR/vscode/settings.json"    "$CODE_USER/settings.json"
 cp "$REPO_DIR/vscode/keybindings.json" "$CODE_USER/keybindings.json"
 cp "$REPO_DIR/vscode/tasks.json"       "$CODE_USER/tasks.json"
 cp "$REPO_DIR"/vscode/snippets/*       "$CODE_USER/snippets/"
+if [ "$SETTINGS_ONLY" = 1 ]; then echo "settings only: done (VS Code reloads them live)"; exit 0; fi
 
 echo "==> Installing skim-ensure (build opens Skim only when the PDF is not shown)"
 mkdir -p "$HOME/bin"
