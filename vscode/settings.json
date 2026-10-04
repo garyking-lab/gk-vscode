@@ -347,6 +347,11 @@
     "chat.disableAIFeatures": true,
     "claudeCode.preferredLocation": "panel",
     "ltex.language": "en-US",
+    "ltex.configurationTarget": {
+        "dictionary": "user",
+        "disabledRules": "user",
+        "hiddenFalsePositives": "user"
+    },
     "cSpell.enabledFileTypes": {
         "latex": false
     },
@@ -369,5 +374,6 @@
         "editor.renderLineHighlight": "gutter"
     },
     "latex-workshop.view.outline.floats.enabled": false,
-    "security.workspace.trust.enabled": false
+    "security.workspace.trust.enabled": false,
+    "claudeCode.hideOnboarding": true
 }

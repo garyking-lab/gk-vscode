@@ -3,8 +3,9 @@
 #
 # What it does:
 #   1. Backs up your current VS Code user config (timestamped, in ~/.gk-vscode-backups)
-#   2. Copies settings.json, keybindings.json, tasks.json, and snippets into VS Code's user folder
-#   3. Installs the cSpell custom dictionary to ~/.cspell/
+#   2. Links settings.json, keybindings.json, tasks.json, and snippets from VS Code's
+#      user folder to this repo (links, not copies: what VS Code writes there syncs)
+#   3. Links the cSpell custom dictionary at ~/.cspell/ to this repo the same way
 #   4. Installs the local gk-outline extension
 #   5. Points Skim inverse search at VS Code and binds Option+Cmd+J
 #      (Scripts → Go to Source; Shift-Cmd-click still works)
@@ -42,26 +43,55 @@ SETTINGS_ONLY=0; [ "${1:-}" = "--settings-only" ] && SETTINGS_ONLY=1
 
 echo "==> Backing up current config to $BACKUP_DIR"
 mkdir -p "$BACKUP_DIR"
-for f in settings.json keybindings.json tasks.json; do
-  [ -f "$CODE_USER/$f" ] && cp "$CODE_USER/$f" "$BACKUP_DIR/"
+for f in settings.json keybindings.json tasks.json; do   # copies only; a link is the repo file
+  [ -f "$CODE_USER/$f" ] && [ ! -L "$CODE_USER/$f" ] && cp "$CODE_USER/$f" "$BACKUP_DIR/"
 done
-[ -d "$CODE_USER/snippets" ] && cp -R "$CODE_USER/snippets" "$BACKUP_DIR/"
+[ -d "$CODE_USER/snippets" ] && [ ! -L "$CODE_USER/snippets" ] && cp -R "$CODE_USER/snippets" "$BACKUP_DIR/"
 
-echo "==> Installing settings, keybindings, and snippets"
-mkdir -p "$CODE_USER/snippets"
-cp "$REPO_DIR/vscode/settings.json"    "$CODE_USER/settings.json"
-cp "$REPO_DIR/vscode/keybindings.json" "$CODE_USER/keybindings.json"
-cp "$REPO_DIR/vscode/tasks.json"       "$CODE_USER/tasks.json"
-cp "$REPO_DIR"/vscode/snippets/*       "$CODE_USER/snippets/"
-if [ "$SETTINGS_ONLY" = 1 ]; then echo "settings only: done (VS Code reloads them live)"; exit 0; fi
+# Settings, keybindings, tasks, snippets, and the cSpell dictionary are LINKS
+# into this repo, not copies (2026-10-03). VS Code writes to these paths when
+# Gary flips a setting in its UI, accepts a word a spell checker flagged, or
+# records a keybinding; as copies those edits lived on one Mac until the next
+# install overwrote them (claudeCode.hideOnboarding was lost on every install
+# since September, dictionary words the same way, and gk-sync now runs this
+# installer after every pull). As links they land in the repo, gk-sync commits
+# them to main, and the other Mac's VS Code sees them. VS Code writes these
+# files in place, not by rename, so a save keeps the link.
+link_live() { # link_live <repo path> <live path>: replace a copy with a link
+  local src=$1 dst=$2
+  [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ] && return 0
+  [ -e "$dst" ] && [ ! -L "$dst" ] && rm -rf "$dst"   # backed up or merged above
+  ln -sfn "$src" "$dst"
+  echo "    $dst → $src"
+}
+echo "==> Linking settings, keybindings, tasks, and snippets to the repo"
+mkdir -p "$CODE_USER"
+if [ -f "$CODE_USER/settings.json" ] && [ ! -L "$CODE_USER/settings.json" ] \
+   && ! cmp -s "$CODE_USER/settings.json" "$REPO_DIR/vscode/settings.json"; then
+  echo "    note: the settings.json copy differed from the repo (VS Code wrote to it); the copy is in $BACKUP_DIR"
+fi
+for f in settings.json keybindings.json tasks.json; do link_live "$REPO_DIR/vscode/$f" "$CODE_USER/$f"; done
+if [ -d "$CODE_USER/snippets" ] && [ ! -L "$CODE_USER/snippets" ]; then
+  for s in "$CODE_USER"/snippets/*; do   # snippets VS Code wrote into the copy come along
+    [ -f "$s" ] && [ ! -e "$REPO_DIR/vscode/snippets/$(basename "$s")" ] && cp "$s" "$REPO_DIR/vscode/snippets/" && echo "    kept snippet: $(basename "$s")"
+  done
+fi
+link_live "$REPO_DIR/vscode/snippets" "$CODE_USER/snippets"
+
+echo "==> Linking the cSpell custom dictionary to the repo"
+mkdir -p "$HOME/.cspell"
+DICT="$HOME/.cspell/custom-dictionary-user.txt"; DICT_REPO="$REPO_DIR/cspell/custom-dictionary-user.txt"
+if [ -f "$DICT" ] && [ ! -L "$DICT" ]; then
+  { grep -v '^#' "$DICT" || true; } | grep -v '^[[:space:]]*$' | while IFS= read -r w; do   # words added on this Mac stay
+    grep -qxF "$w" "$DICT_REPO" || { echo "$w" >> "$DICT_REPO"; echo "    kept dictionary word: $w"; }
+  done
+fi
+link_live "$DICT_REPO" "$DICT"
+if [ "$SETTINGS_ONLY" = 1 ]; then echo "settings only: done (VS Code reads the links live)"; exit 0; fi
 
 echo "==> Installing skim-ensure (build opens Skim only when the PDF is not shown)"
 mkdir -p "$HOME/bin"
 install -m 0755 "$REPO_DIR/bin/skim-ensure" "$HOME/bin/skim-ensure"
-
-echo "==> Installing cSpell custom dictionary"
-mkdir -p "$HOME/.cspell"
-cp "$REPO_DIR/cspell/custom-dictionary-user.txt" "$HOME/.cspell/"
 
 # VS Code marks a locally-replaced extension folder "obsolete" and then skips
 # it at startup (every gkOutline command dies with "not found"). Unmark it.
