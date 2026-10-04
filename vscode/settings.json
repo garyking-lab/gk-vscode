@@ -347,6 +347,11 @@
     "chat.disableAIFeatures": true,
     "claudeCode.preferredLocation": "panel",
     "ltex.language": "en-US",
+    "ltex.disabledRules": {
+        "en-US": [
+            "WHITESPACE_RULE"
+        ]
+    },
     "ltex.configurationTarget": {
         "dictionary": "user",
         "disabledRules": "user",
