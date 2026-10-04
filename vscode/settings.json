@@ -357,13 +357,37 @@
         "disabledRules": "user",
         "hiddenFalsePositives": "user"
     },
+    // Preamble commands whose arguments are not prose (LaTeX), so LTeX does not flag them.
+    // \thanks is skipped because LTeX runs the footnote into the name before it ("EbanksResearch").
+    "ltex.latex.commands": {
+        "\\definecolor{}": "ignore",
+        "\\setpapersize{}": "ignore",
+        "\\newcolumntype{}{}": "ignore",
+        "\\newcolumntype{}[]{}": "ignore",
+        "\\externaldocument{}": "ignore",
+        "\\externaldocument[]{}": "ignore",
+        "\\graphicspath{}": "ignore",
+        "\\usetikzlibrary{}": "ignore",
+        "\\addbibresource{}": "ignore",
+        "\\addbibresource[]{}": "ignore",
+        "\\patchcmd{}{}{}{}{}": "ignore",
+        "\\thanks{}": "ignore"
+    },
     "cSpell.enabledFileTypes": {
         "latex": false
     },
     "ltex.dictionary": {
         "en-US": [
+            "Conevska",
+            "Ebanks",
+            "JudgeIt",
             "Kosuke",
+            "LogisTiCC",
+            "Logit",
+            "adversarially",
+            "covariances",
             "covariate",
+            "covariates",
             "disincentivize",
             "disincentivizes",
             "heresthetical",
@@ -371,6 +395,7 @@
             "interpretability",
             "interquartile",
             "logit",
+            "unchangingly",
             "uncontestedness",
             "untenured"
         ]
