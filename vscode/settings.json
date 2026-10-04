@@ -332,7 +332,6 @@
     "editor.suggest.selectionMode": "always",
     "editor.wrappingStrategy": "advanced",
     "window.autoDetectColorScheme": true,
-    "workbench.preferredDarkColorTheme": "Visual Studio Light",
     "workbench.preferredLightColorTheme": "Visual Studio Light",
     "workbench.colorTheme": "Visual Studio Dark",
     "ltex.enabled": [
