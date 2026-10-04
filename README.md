@@ -265,7 +265,7 @@ trying to do; open a fold for the keys and details.
 
 <details>
 <summary><strong>Spelling and grammar</strong> — Code Spell Checker · LTeX+</summary>
-<p>Code Spell Checker uses <code>~/.cspell/custom-dictionary-user.txt</code> on everything (<code>Cmd+.</code> on a flagged word adds it). LTeX+ (LanguageTool grammar) runs on markdown, html, and plain text only — not on <code>.tex</code>. (Grammarly’s VS Code extension died with its SDK in January 2024 and is gone.)</p>
+<p>Code Spell Checker uses <code>~/.cspell/custom-dictionary-user.txt</code> on everything (<code>Cmd+.</code> on a flagged word adds it); that path is a link to <code>cspell/custom-dictionary-user.txt</code> in this repo, so a word added on one Mac reaches the others through gk-sync. LTeX+'s dictionary, disabled rules, and hidden false positives go to the user settings (<code>ltex.configurationTarget</code>), which are likewise a link into this repo, not into the paper's <code>.vscode/</code>. LTeX+ (LanguageTool grammar) runs on markdown, html, and plain text only — not on <code>.tex</code>. (Grammarly’s VS Code extension died with its SDK in January 2024 and is gone.)</p>
 </details>
 
 ## 5 · This repo
@@ -277,8 +277,8 @@ git pull
 ./install.sh          # this Mac ← repo</code></pre>
 <pre><code>./capture.sh          # repo ← this Mac’s live settings
 git diff</code></pre>
-<p><code>install.sh</code> backs up to <code>~/.gk-vscode-backups/</code>, then copies settings, keybindings, tasks, and snippets; installs the dictionary and <code>gk-outline</code>; points Skim at VS Code and binds <code>Option+Cmd+J</code> in Skim; installs <code>vscode/extensions.txt</code>; <strong>re-enables</strong> those extensions if they were disabled; patches LaTeX Workshop underlines. <strong>Quit VS Code before</strong> <code>./install.sh</code>, then reopen (and Skim if it was open).</p>
-<p><code>capture.sh</code> does <strong>not</strong> copy <code>gk-outline</code> or <code>skim/Go to Source.applescript</code>. Edit those in this repo. <code>git pull &amp;&amp; ./install.sh</code> on each Mac.</p>
+<p><code>install.sh</code> backs up to <code>~/.gk-vscode-backups/</code>, then links VS Code's settings, keybindings, tasks, and snippets, and the cSpell dictionary, to this repo (links, not copies, since 2026-10-03: what VS Code writes to them is in the repo at once, and gk-sync commits it); installs <code>gk-outline</code>; points Skim at VS Code and binds <code>Option+Cmd+J</code> in Skim; installs <code>vscode/extensions.txt</code>; <strong>re-enables</strong> those extensions if they were disabled; patches LaTeX Workshop underlines. <strong>Quit VS Code before</strong> <code>./install.sh</code>, then reopen (and Skim if it was open).</p>
+<p><code>capture.sh</code> now only refreshes <code>vscode/extensions.txt</code> on a Mac whose config is linked (and still copies settings on one that holds copies). It does <strong>not</strong> copy <code>gk-outline</code> or <code>skim/Go to Source.applescript</code>. Edit those in this repo; gk-sync pulls and installs on each Mac.</p>
 </details>
 
 <details>
