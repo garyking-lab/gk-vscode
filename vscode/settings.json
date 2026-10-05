@@ -404,5 +404,6 @@
     },
     "latex-workshop.view.outline.floats.enabled": false,
     "security.workspace.trust.enabled": false,
-    "claudeCode.hideOnboarding": true
+    "claudeCode.hideOnboarding": true,
+    "workbench.preferredDarkColorTheme": "Visual Studio Dark"
 }
