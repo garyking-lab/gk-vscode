@@ -405,5 +405,5 @@
     "latex-workshop.view.outline.floats.enabled": false,
     "security.workspace.trust.enabled": false,
     "claudeCode.hideOnboarding": true,
-    "workbench.preferredDarkColorTheme": "Default High Contrast"
+    "workbench.preferredDarkColorTheme": "Tomorrow Night Blue"
 }
