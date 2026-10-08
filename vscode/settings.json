@@ -405,5 +405,10 @@
     "latex-workshop.view.outline.floats.enabled": false,
     "security.workspace.trust.enabled": false,
     "claudeCode.hideOnboarding": true,
-    "workbench.preferredDarkColorTheme": "Tomorrow Night Blue"
+    "workbench.preferredDarkColorTheme": "Tomorrow Night Blue",
+    "ltex.hiddenFalsePositives": {
+        "en-US": [
+            "{\"rule\":\"ATD_VERBS_TO_COLLOCATION\",\"sentence\":\"^\\\\QPrior Work.\\\\E$\"}"
+        ]
+    }
 }
