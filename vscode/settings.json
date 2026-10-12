@@ -348,6 +348,7 @@
     "ltex.language": "en-US",
     "ltex.disabledRules": {
         "en-US": [
+            "ALL_MOST_SOME_OF_NOUN",
             "WHITESPACE_RULE"
         ]
     },
