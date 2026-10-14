@@ -334,6 +334,17 @@
     "window.autoDetectColorScheme": true,
     "workbench.preferredLightColorTheme": "Visual Studio Light",
     "workbench.colorTheme": "Visual Studio Dark",
+    // Search matches, in every theme: the current match solid orange with black text,
+    // the other matches translucent yellow with a yellow outline (also in the Search sidebar),
+    // and orange marks in the scrollbar at each match. Neither theme sets these, and the
+    // default current match is a gray box that is hard to spot on dark blue.
+    "workbench.colorCustomizations": {
+        "editor.findMatchBackground": "#FF9632",
+        "editor.findMatchForeground": "#000000",
+        "editor.findMatchHighlightBackground": "#FFD70055",
+        "editor.findMatchHighlightBorder": "#FFD700",
+        "editorOverviewRuler.findMatchForeground": "#FF9632"
+    },
     "ltex.enabled": [
         "markdown",
         "html",
