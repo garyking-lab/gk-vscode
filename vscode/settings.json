@@ -360,6 +360,7 @@
     "ltex.disabledRules": {
         "en-US": [
             "ALL_MOST_SOME_OF_NOUN",
+            "EN_WORD_COHERENCY",
             "WHITESPACE_RULE"
         ]
     },
