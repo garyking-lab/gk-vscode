@@ -1199,7 +1199,9 @@ function ensureDecos() {
         // \cite / \emph stay highlighted, and the text stays readable.
         footnote: makeDeco({
             light: { backgroundColor: 'rgba(160, 110, 40, 0.12)' },
-            dark: { backgroundColor: 'rgba(201, 168, 96, 0.16)' }
+            // 0.28, not 0.16: at 0.16 the wash barely differed from
+            // Tomorrow Night Blue's navy background.
+            dark: { backgroundColor: 'rgba(201, 168, 96, 0.28)' }
         })
     };
     return DECOS;
