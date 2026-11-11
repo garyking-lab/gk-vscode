@@ -2,11 +2,13 @@
 // tests can load this file with plain node).
 //
 // A file belongs to a just build when the nearest justfile at or above its
-// folder, within its git repository, has a recipe named `build`: the rapidPeer
-// donor report (king-ai-human-reviews/donor-report) is Markdown that Pandoc
-// and XeLaTeX turn into a PDF, so saving its Markdown, its LaTeX template, its
-// SVG, or its JSON should run `just build`. Markdown outside such a folder is
-// meant to be read as it is (in Typora) and is only saved.
+// folder, within its git repository, has a recipe named `build` and uses the
+// file: its path relative to the justfile's folder appears in a command (not
+// in a comment or an echo/printf message), or it is the justfile itself. The
+// rapidPeer donor report (king-ai-human-reviews/donor-report) is Markdown that
+// Pandoc and XeLaTeX turn into a PDF, so saving its report.md, template.tex,
+// SVG, or JSON runs `just build`; its README.md, which the justfile mentions
+// only in an error message, is Markdown read as it is, like any other.
 
 const { spawn } = require('child_process');
 const fs = require('fs');
@@ -18,9 +20,27 @@ const JUSTFILE_NAMES = ['justfile', 'Justfile', '.justfile'];
 // `build arg:`; `build := ...` is a variable, not a recipe.
 const BUILD_RECIPE_RE = /^@?build\b[^\n:=]*:(?!=)/m;
 
-// The folder whose justfile has a `build` recipe and governs `file`, or null.
-// The nearest justfile decides: one without `build` means no just build. The
-// search stops at the repository root (a folder holding .git) and at $HOME.
+const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Does the justfile `text`, in folder `dir`, use `file`? Comments and the
+// quoted text of echo/printf are dropped first, so a message such as "See
+// README.md for setup." does not make README.md a build input.
+function justfileUses(dir, text, file) {
+    const rel = path.relative(dir, path.resolve(file)).split(path.sep).join('/');
+    if (JUSTFILE_NAMES.includes(rel)) {
+        return true;
+    }
+    const code = text.split('\n')
+        .filter(line => !/^\s*#/.test(line))
+        .map(line => line.replace(/\b(echo|printf)\s+("[^"]*"|'[^']*')/g, '$1'))
+        .join('\n');
+    return new RegExp('(^|[\\s"\'=/(])' + escapeRe(rel) + '($|[\\s"\';)])', 'm').test(code);
+}
+
+// The folder whose justfile has a `build` recipe that uses `file`, or null.
+// The nearest justfile decides: one without `build`, or one that does not use
+// the file, means no just build. The search stops at the repository root (a
+// folder holding .git) and at $HOME.
 function findJustBuildDir(file) {
     const home = os.homedir();
     let dir = path.dirname(path.resolve(file));
@@ -33,7 +53,7 @@ function findJustBuildDir(file) {
             } catch (e) {
                 continue;
             }
-            return BUILD_RECIPE_RE.test(text) ? dir : null;
+            return BUILD_RECIPE_RE.test(text) && justfileUses(dir, text, file) ? dir : null;
         }
         const parent = path.dirname(dir);
         if (dir === home || parent === dir || fs.existsSync(path.join(dir, '.git'))) {
@@ -125,4 +145,4 @@ function runJustBuild(dir, onData) {
     });
 }
 
-module.exports = { findJustBuildDir, builtPdf, runJustBuild, BUILD_RECIPE_RE };
+module.exports = { findJustBuildDir, justfileUses, builtPdf, runJustBuild, BUILD_RECIPE_RE };

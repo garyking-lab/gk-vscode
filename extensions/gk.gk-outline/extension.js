@@ -15,6 +15,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { findJustBuildDir, runJustBuild } = require('./justbuild');
+const { showInTypora } = require('./typora');
 
 const HIERARCHY = ['part', 'chapter', 'section', 'subsection', 'subsubsection', 'paragraph', 'subparagraph'];
 const HEADING_RE = new RegExp('^\\s*\\\\(' + HIERARCHY.join('|') + ')\\*?\\s*[\\[{]');
@@ -1526,15 +1527,16 @@ function createSelectionWordCountItem() {
 }
 
 // ---- build on save -----------------------------------------------------------
-// Cmd+S builds what the saved file belongs to, in this order:
-//   1. A file in a folder whose justfile has a `build` recipe (see justbuild.js;
-//      the donor report in king-ai-human-reviews) runs `just build` there,
-//      whatever its language, and the PDF the build reports is shown in Skim
-//      the way a LaTeX build's is. Its LaTeX files are templates, not documents,
-//      so LaTeX Workshop is not run on them.
+// Cmd+S shows the saved file's result, in this order:
+//   1. A file that a justfile's `build` recipe uses (see justbuild.js; the
+//      donor report in king-ai-human-reviews) runs `just build` there, whatever
+//      its language, and the PDF the build reports is shown in Skim the way a
+//      LaTeX build's is. Its LaTeX files are templates, not documents, so
+//      LaTeX Workshop is not run on them.
 //   2. Otherwise a LaTeX file builds through LaTeX Workshop (ltx).
-//   3. Any other file, such as Markdown meant to be read as it is (in Typora),
-//      is only saved.
+//   3. Otherwise a Markdown file, which is read as it is, is shown in Typora
+//      (see typora.js).
+//   4. Any other file is only saved.
 const justBuilds = new Map();   // folder -> { again } while `just build` runs there
 let buildChannel = null;        // Output panel "Build on save": every build's output
 let buildStatus = null;         // status-bar item: building / built / failed
@@ -1546,6 +1548,10 @@ function buildOnSave(doc) {
     const dir = findJustBuildDir(doc.fileName);
     if (dir) {
         void justBuild(dir);
+        return;
+    }
+    if (doc.languageId === 'markdown') {
+        void showInTypora(doc.fileName);
         return;
     }
     if (doc.languageId !== 'latex') {
