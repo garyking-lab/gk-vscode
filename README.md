@@ -8,7 +8,7 @@ is only the editor.
 
 **Lost?** `Cmd+Shift+P` opens the Command Palette — type what you want to
 do. `Esc` closes any popup. Everything below is grouped by what you are
-trying to do; open a fold for the keys and details.
+trying to do; open a fold for the keys and details. 
 
 ## 1 · Start here
 
