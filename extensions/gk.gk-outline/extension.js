@@ -14,6 +14,7 @@ const { execFile } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { findJustBuildDir, runJustBuild } = require('./justbuild');
 
 const HIERARCHY = ['part', 'chapter', 'section', 'subsection', 'subsubsection', 'paragraph', 'subparagraph'];
 const HEADING_RE = new RegExp('^\\s*\\\\(' + HIERARCHY.join('|') + ')\\*?\\s*[\\[{]');
@@ -1524,14 +1525,87 @@ function createSelectionWordCountItem() {
     return { item, refresh };
 }
 
-function buildLatexOnSave(doc) {
-    if (doc.languageId !== 'latex' || doc.uri.scheme !== 'file') {
+// ---- build on save -----------------------------------------------------------
+// Cmd+S builds what the saved file belongs to, in this order:
+//   1. A file in a folder whose justfile has a `build` recipe (see justbuild.js;
+//      the donor report in king-ai-human-reviews) runs `just build` there,
+//      whatever its language, and the PDF the build reports is shown in Skim
+//      the way a LaTeX build's is. Its LaTeX files are templates, not documents,
+//      so LaTeX Workshop is not run on them.
+//   2. Otherwise a LaTeX file builds through LaTeX Workshop (ltx).
+//   3. Any other file, such as Markdown meant to be read as it is (in Typora),
+//      is only saved.
+const justBuilds = new Map();   // folder -> { again } while `just build` runs there
+let buildChannel = null;        // Output panel "Build on save": every build's output
+let buildStatus = null;         // status-bar item: building / built / failed
+
+function buildOnSave(doc) {
+    if (doc.uri.scheme !== 'file') {
+        return;
+    }
+    const dir = findJustBuildDir(doc.fileName);
+    if (dir) {
+        void justBuild(dir);
+        return;
+    }
+    if (doc.languageId !== 'latex') {
         return;
     }
     // Workshop's own on-save build skips root discovery and silently
     // does nothing if it missed \documentclass at startup (lone file,
     // Google Drive). latex-workshop.build looks again.
     void vscode.commands.executeCommand('latex-workshop.build');
+}
+
+async function justBuild(dir) {
+    const running = justBuilds.get(dir);
+    if (running) {
+        running.again = true;   // saved again mid-build: build once more after it
+        return;
+    }
+    const state = { again: false };
+    justBuilds.set(dir, state);
+    const name = path.basename(dir);
+    if (!buildChannel) {
+        buildChannel = vscode.window.createOutputChannel('Build on save');
+    }
+    if (!buildStatus) {
+        buildStatus = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 0);
+        buildStatus.command = { title: 'Show build output', command: 'gkOutline.showBuildOutput' };
+    }
+    let ok = true;
+    try {
+        do {
+            state.again = false;
+            buildChannel.appendLine(`\n$ just build    (${dir}, ${new Date().toLocaleTimeString()})`);
+            buildStatus.text = `$(sync~spin) Building ${name}`;
+            buildStatus.tooltip = `just build in ${dir}; click for its output`;
+            buildStatus.show();
+            const r = await runJustBuild(dir, s => buildChannel.append(s));
+            ok = r.code === 0;
+            if (ok) {
+                buildStatus.text = `$(check) Built ${name}`;
+                if (r.pdf) {
+                    execFile(path.join(os.homedir(), 'bin', 'skim-ensure'), [r.pdf], () => {});
+                }
+            } else {
+                buildStatus.text = `$(error) Build failed: ${name}`;
+                // just's own closing line ("error: recipe `check` failed …") names
+                // only the step; the line before it says what went wrong.
+                const lines = r.output.trim().split('\n').filter(l => l.trim());
+                const last = lines.filter(l => !/^error: [Rr]ecipe `/.test(l)).pop() || lines.pop() || `exit ${r.code}`;
+                vscode.window.showErrorMessage(`just build failed in ${name}: ${last}`, 'Show output')
+                    .then(pick => { if (pick) buildChannel.show(true); });
+            }
+        } while (state.again);
+    } finally {
+        justBuilds.delete(dir);
+    }
+    setTimeout(() => {
+        if (justBuilds.size === 0) {
+            buildStatus.hide();
+        }
+    }, ok ? 4000 : 20000);
 }
 
 // ---- smart TeX quotes ----------------------------------------------------
@@ -1684,7 +1758,8 @@ function activate(context) {
         vscode.commands.registerCommand('gkOutline.closeGuard', () => closeGuard()),
         vscode.commands.registerCommand('gkOutline.indentFrame', () => indentFrame()),
         vscode.commands.registerCommand('gkOutline.indentLines', () => indentLines()),
-        vscode.workspace.onDidSaveTextDocument(buildLatexOnSave),
+        vscode.workspace.onDidSaveTextDocument(buildOnSave),
+        vscode.commands.registerCommand('gkOutline.showBuildOutput', () => buildChannel && buildChannel.show(true)),
         vscode.window.onDidChangeActiveTextEditor(updateDecorations),
         vscode.workspace.onDidChangeTextDocument(e => {
             if (e.document.languageId !== 'latex') {
