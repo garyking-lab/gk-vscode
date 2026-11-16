@@ -97,7 +97,7 @@ install -m 0755 "$REPO_DIR/bin/skim-ensure" "$HOME/bin/skim-ensure"
 # it at startup (every gkOutline command dies with "not found"). Unmark it.
 OBSOLETE="$HOME/.vscode/extensions/.obsolete"
 if [ -f "$OBSOLETE" ]; then
-  python3 - "$OBSOLETE" <<'PYOB'
+  python3 -I - "$OBSOLETE" <<'PYOB'
 import json, sys
 p = sys.argv[1]
 try:
@@ -119,7 +119,7 @@ cp -R "$REPO_DIR/extensions/gk.gk-outline" "$HOME/.vscode/extensions/gk.gk-outli
 # (~/.vscode/extensions/extensions.json), so register it there. If the
 # manifest doesn't exist yet (fresh VS Code), the first launch scans the
 # folder and picks it up on its own.
-python3 - <<'PYEOF'
+python3 -I - <<'PYEOF'
 import json, os, time
 p = os.path.expanduser('~/.vscode/extensions/extensions.json')
 if os.path.exists(p):
@@ -183,7 +183,7 @@ done < "$REPO_DIR/vscode/extensions.txt"
 # GitHub Copilot disabled; this repo hides built-in Copilot/Chat instead.
 # VS Code must be quit for this to stick; install.sh already tells you to reopen.
 echo "==> Ensuring listed extensions are enabled"
-python3 - "$REPO_DIR/vscode/extensions.txt" <<'PYEOF'
+python3 -I - "$REPO_DIR/vscode/extensions.txt" <<'PYEOF'
 import json, sqlite3, sys
 from pathlib import Path
 

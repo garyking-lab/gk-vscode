@@ -3,8 +3,9 @@
     "tasks": [
         {
             "label": "Open in Typora",
-            "type": "shell",
-            "command": "open -a Typora \"${file}\"",
+            "type": "process",
+            "command": "open",
+            "args": ["-a", "Typora", "${file}"],
             "problemMatcher": [],
             "presentation": {
                 "reveal": "never",
