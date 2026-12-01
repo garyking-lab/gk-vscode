@@ -74,6 +74,7 @@ trying to do; open a fold for the keys and details.
 <tr><td>Spark in the left activity bar</td><td>List past conversations; click one to open it</td></tr>
 <tr><td><code>Option+K</code></td><td>Attach the current file or selection (<code>@</code>-mention)</td></tr>
 <tr><td><code>Cmd+Esc</code></td><td>Jump between the file and Claude’s input — <em>only after</em> you free the key (below)</td></tr>
+<tr><td><code>Ctrl+Option+F</code></td><td>Focus view on or off. On (this repo's setting, <code>claudeCode.focusView</code>), each command Claude runs and its output fold into one row you can expand, as in the Claude desktop app</td></tr>
 </tbody>
 </table>
 <p>Type a request and press <code>Enter</code>. Ask it to edit the open <code>.tex</code>, explain a compile error, or draft a paragraph. It can change files; read the diff it proposes and accept or reject.</p>
