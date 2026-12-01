@@ -356,6 +356,8 @@
     ],
     "chat.disableAIFeatures": true,
     "claudeCode.preferredLocation": "panel",
+    "claudeCode.allowDangerouslySkipPermissions": true,
+    "claudeCode.initialPermissionMode": "bypassPermissions",
     "claudeCode.environmentVariables": [
         { "name": "CLAUDE_CONFIG_DIR", "value": "/Users/garyking/.claude-personal" }
     ],
