@@ -430,5 +430,6 @@
         "en-US": [
             "{\"rule\":\"ATD_VERBS_TO_COLLOCATION\",\"sentence\":\"^\\\\QPrior Work.\\\\E$\"}"
         ]
-    }
+    },
+    "claudeCode.focusView": true
 }
