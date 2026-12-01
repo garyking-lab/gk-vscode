@@ -356,6 +356,9 @@
     ],
     "chat.disableAIFeatures": true,
     "claudeCode.preferredLocation": "panel",
+    "claudeCode.environmentVariables": [
+        { "name": "CLAUDE_CONFIG_DIR", "value": "/Users/garyking/.claude-personal" }
+    ],
     "ltex.language": "en-US",
     "ltex.disabledRules": {
         "en-US": [
