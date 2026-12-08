@@ -13,8 +13,6 @@
     "files.associations": {
         "*.tex": "latex"
     },
-    // Cmd-O shows a path box to type in, not the Finder dialog (Gary, 2026-12-08)
-    "files.simpleDialog.enable": true,
     "latex-workshop.latex.recipes": [
         {
             "name": "pdflatex",
