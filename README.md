@@ -4,7 +4,7 @@ VS Code set up for writing LaTeX, Markdown and R: saving a `.tex` file
 builds the PDF, Skim shows it, one key jumps between a line of the source
 and its place in the PDF, and the outline keys fold a paper to its
 headings. It needs MacTeX, Skim, and `ltx`, the build command in
-[unix-tricks](https://github.com/garyking-lab/unix-tricks); Markdown files
+[garyking-lab/ltx](https://github.com/garyking-lab/ltx); Markdown files
 open in Typora. Repository: `https://github.com/garyking-lab/gk-vscode.git`
 (public, MIT licence).
 
