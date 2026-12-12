@@ -1,7 +1,7 @@
 # gk-vscode
 
 VS Code, set up for writing LaTeX (plus markdown and R) the way Gary’s
-Emacs works. Private repo: `https://github.com/garyking-lab/gk-vscode.git`.
+Emacs works. Repository: `https://github.com/garyking-lab/gk-vscode.git` (public, MIT licence).
 The machine itself (Skim, MacTeX, fonts, Cursor) is
 [gk-mac-setup](https://github.com/thegaryking/gk-mac-setup); this repo
 is only the editor.
