@@ -110,7 +110,7 @@ if d.pop('gk.gk-outline-0.1.0', None) is not None:
 PYOB
 fi
 
-echo "==> Installing local gk-outline extension (Emacs outline-mode folding)"
+echo "==> Installing local gk-outline extension (heading folding)"
 rm -rf "$HOME/.vscode/extensions/gk.gk-outline-0.1.0"
 mkdir -p "$HOME/.vscode/extensions"
 cp -R "$REPO_DIR/extensions/gk.gk-outline" "$HOME/.vscode/extensions/gk.gk-outline-0.1.0"

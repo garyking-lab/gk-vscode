@@ -1,10 +1,12 @@
-# gk-vscode
+# Gary King's VS Code customizations
 
-VS Code, set up for writing LaTeX (plus markdown and R) the way Gary’s
-Emacs works. Repository: `https://github.com/garyking-lab/gk-vscode.git` (public, MIT licence).
-The machine itself (Skim, MacTeX, fonts, Cursor) is
-[gk-mac-setup](https://github.com/thegaryking/gk-mac-setup); this repo
-is only the editor.
+VS Code set up for writing LaTeX, Markdown and R: saving a `.tex` file
+builds the PDF, Skim shows it, one key jumps between a line of the source
+and its place in the PDF, and the outline keys fold a paper to its
+headings. It needs MacTeX, Skim, and `ltx`, the build command in
+[unix-tricks](https://github.com/garyking-lab/unix-tricks); Markdown files
+open in Typora. Repository: `https://github.com/garyking-lab/gk-vscode.git`
+(public, MIT licence).
 
 **Lost?** `Cmd+Shift+P` opens the Command Palette — type what you want to
 do. `Esc` closes any popup. Everything below is grouped by what you are
@@ -21,7 +23,7 @@ trying to do; open a fold for the keys and details.
 <li><strong>Skim</strong> shows the PDF. <strong><code>Option+Cmd+J</code></strong> jumps source ↔ PDF.</li>
 <li><strong><code>Option+Cmd+1</code></strong> is the outline (headings on, bodies hidden).</li>
 </ul>
-<p>Emacs, the terminal (<code>ltx</code>), and VS Code share that PDF/<code>build/</code> layout, so any of them can update the same Skim window.</p>
+<p>The terminal (<code>ltx</code>) and VS Code share that PDF/<code>build/</code> layout, so either can update the same Skim window.</p>
 </details>
 
 <details>
@@ -112,9 +114,9 @@ trying to do; open a fold for the keys and details.
 <tbody>
 <tr><td><code>Cmd+Up</code> / <code>Cmd+Down</code></td><td>Start / end of the file</td></tr>
 <tr><td><code>Cmd+Left</code> / <code>Cmd+Right</code></td><td>Start / end of this wrapped line</td></tr>
-<tr><td><code>Ctrl+A</code> / <code>Ctrl+E</code></td><td>Same as <code>Cmd+Left</code> / <code>Cmd+Right</code> (Emacs)</td></tr>
+<tr><td><code>Ctrl+A</code> / <code>Ctrl+E</code></td><td>Same as <code>Cmd+Left</code> / <code>Cmd+Right</code></td></tr>
 <tr><td><code>Option+Left</code> / <code>Option+Right</code></td><td>Previous / next word</td></tr>
-<tr><td><code>Ctrl+,</code> / <code>Ctrl+.</code></td><td>Previous / next sentence (Emacs <code>M-a</code> / <code>M-e</code>)</td></tr>
+<tr><td><code>Ctrl+,</code> / <code>Ctrl+.</code></td><td>Previous / next sentence</td></tr>
 <tr><td><code>Ctrl+G</code></td><td>Go to a line number</td></tr>
 <tr><td><code>Cmd+Shift+O</code></td><td>Jump to a heading or symbol in this file</td></tr>
 <tr><td>Page Up / Page Down</td><td>One screen (on a MacBook: <code>Fn+Up</code> / <code>Fn+Down</code>)</td></tr>
@@ -145,7 +147,7 @@ trying to do; open a fold for the keys and details.
 <tr><td><code>Option+Up/Down</code></td><td>Move the current line</td></tr>
 <tr><td><code>Option+Shift+Up/Down</code></td><td>Duplicate the current line</td></tr>
 <tr><td><code>F2</code></td><td>Rename this symbol everywhere</td></tr>
-<tr><td><code>Ctrl+X</code> then <code>I</code></td><td>Insert another file’s text at the cursor (Emacs <code>C-x i</code>)</td></tr>
+<tr><td><code>Ctrl+X</code> then <code>I</code></td><td>Insert another file’s text at the cursor</td></tr>
 <tr><td><code>Cmd+Delete</code></td><td>Delete to the start of the <strong>wrapped</strong> line (not the whole physical line)</td></tr>
 <tr><td><code>Ctrl+Up</code> / <code>Ctrl+Down</code></td><td>Scroll without moving the cursor</td></tr>
 <tr><td><code>Option+Cmd+Q</code></td><td>Toggle the dropdown suggestion popup (off by default)</td></tr>
@@ -174,7 +176,7 @@ trying to do; open a fold for the keys and details.
 <tr><td><code>Cmd+K Option+Cmd+F</code></td><td>Re-indent only this line (or the selected lines) to where <code>latexindent</code> would put it within its frame; every other line stays as it is</td></tr>
 <tr><td><code>Option+Shift+F</code></td><td>Re-indent the whole file</td></tr></tbody>
 </table>
-<p>Structure only: <code>latexindent</code> indents nested <code>frame</code> / <code>block</code> / <code>itemize</code> / <code>columns</code> environments and leaves your line breaks and wording alone (its line-rewrapping <code>-m</code> mode stays off — reflow prose with <code>Ctrl+Shift+J</code> instead). The selection and file keys run LaTeX Workshop's formatter, enabled by <code>latex-workshop.formatting.latex: "latexindent"</code> in <code>vscode/settings.json</code>; that formatter hands <code>latexindent</code> only the selected text, which is why a lone line comes back flush left. The frame and line keys (<code>gkOutline.indentFrame</code>, <code>gkOutline.indentLines</code>) run <code>latexindent</code> on the surrounding frame themselves and keep only the lines asked for, changing leading whitespace alone so the cursor stays put. The <code>latexindent</code> binary comes from gk-mac-setup's Brewfile.</p>
+<p>Structure only: <code>latexindent</code> indents nested <code>frame</code> / <code>block</code> / <code>itemize</code> / <code>columns</code> environments and leaves your line breaks and wording alone (its line-rewrapping <code>-m</code> mode stays off — reflow prose with <code>Ctrl+Shift+J</code> instead). The selection and file keys run LaTeX Workshop's formatter, enabled by <code>latex-workshop.formatting.latex: "latexindent"</code> in <code>vscode/settings.json</code>; that formatter hands <code>latexindent</code> only the selected text, which is why a lone line comes back flush left. The frame and line keys (<code>gkOutline.indentFrame</code>, <code>gkOutline.indentLines</code>) run <code>latexindent</code> on the surrounding frame themselves and keep only the lines asked for, changing leading whitespace alone so the cursor stays put. The <code>latexindent</code> program is installed with Homebrew: <code>brew install latexindent</code>.</p>
 </details>
 
 <details>
@@ -192,7 +194,7 @@ trying to do; open a fold for the keys and details.
 <details>
 <summary><strong>Build</strong> — <code>Cmd+S</code> daily · <code>Option+Cmd+B</code> now · <code>R</code> recipe · <code>C</code> clean</summary>
 <p>A <code>.tex</code> file must show <strong>LaTeX</strong> on the status bar. Default recipe is <strong>latexmk</strong>, which runs <code>ltx --noskim</code>: same engine detection, aux-in-<code>build/</code>, and “only as many passes as needed” as the terminal <code>ltx</code>, without raising Skim. <code>% !TEX program = xelatex</code> is still used by <code>ltx</code> to pick the engine; it is <em>not</em> used as a one-shot <code>xelatex</code> on save (that left Beamer page counters as <code>4&nbsp;/&nbsp;1</code>). This works for a single <code>.tex</code> opened on its own (no folder), including files on Google Drive. After a successful build, if Skim is not already showing the PDF it is opened there (<code>skim-ensure</code>); when Skim has it, nothing is raised — Skim just auto-reloads.</p>
-<p><code>Cmd+S</code> shows each saved file's result, chosen by what the file is for. First, a file that a build uses runs that build: the nearest justfile (the list of named commands read by the <code>just</code> tool) at or above the file, within its git repository, must have a <code>build</code> recipe and must name the file's path in a command, not only in a comment or an <code>echo</code> message. The rapidPeer donor report in king-ai-human-reviews is built this way: saving its <code>report.md</code>, its Pandoc template <code>template.tex</code> (which LaTeX Workshop could not build on its own), its SVG diagram, or its JSON data runs <code>just build</code>; the status bar shows the build running, then built or failed (click it for the build's output, the Output panel's <strong>Build on save</strong>); a failure also shows the build's own error, and a success shows the PDF the build names in Skim, the same way a LaTeX build's PDF is shown. Second, any other <code>.tex</code> file builds through LaTeX Workshop as before. Third, any other Markdown file, which is read as it is, is shown in Typora: opened and brought forward when no Typora window shows it, and otherwise left to Typora, which reloads it without coming forward. Finally, every other file is only saved. The rules are in <code>extensions/gk.gk-outline/justbuild.js</code> and <code>typora.js</code>; the first Markdown save asks once for permission for VS Code to control Typora.</p>
+<p><code>Cmd+S</code> shows each saved file's result, chosen by what the file is for. First, a file that a build uses runs that build: the nearest justfile (the list of named commands read by the <code>just</code> tool) at or above the file, within its git repository, must have a <code>build</code> recipe and must name the file's path in a command, not only in a comment or an <code>echo</code> message. For example, where a justfile builds a report from <code>report.md</code>, a Pandoc template <code>template.tex</code> (which LaTeX Workshop could not build on its own), an SVG diagram and JSON data, saving any of them runs <code>just build</code>; the status bar shows the build running, then built or failed (click it for the build's output, the Output panel's <strong>Build on save</strong>); a failure also shows the build's own error, and a success shows the PDF the build names in Skim, the same way a LaTeX build's PDF is shown. Second, any other <code>.tex</code> file builds through LaTeX Workshop as before. Third, any other Markdown file, which is read as it is, is shown in Typora: opened and brought forward when no Typora window shows it, and otherwise left to Typora, which reloads it without coming forward. Finally, every other file is only saved. The rules are in <code>extensions/gk.gk-outline/justbuild.js</code> and <code>typora.js</code>; the first Markdown save asks once for permission for VS Code to control Typora.</p>
 <table>
 <thead><tr><th>Key</th><th>What it does</th></tr></thead>
 <tbody><tr><td><code>Cmd+S</code></td><td>Save and build (<code>ltx --noskim</code>)</td></tr>
@@ -202,7 +204,6 @@ trying to do; open a fold for the keys and details.
 </table>
 <p>The default is named <code>latexmk</code>, not the first item in the picker (that is still <code>pdflatex</code>). One-shot <code>pdflatex</code> / <code>xelatex</code> from the picker run that engine only — not <code>ltx</code> — and still put aux in <code>build/</code> and copy the PDF next to the <code>.tex</code>. (In a non-<code>.tex</code> file, <code>Option+Cmd+B</code> is VS Code’s own key: it toggles the secondary sidebar.)</p>
 <p>Use <strong><code>ltx</code></strong> in the terminal when you want Skim brought forward, or the warning summary in the terminal. On save, skip the terminal: <code>Cmd+S</code> already runs the same compile.</p>
-<p>Shared refs: <a href="https://github.com/iqss-research/gkbibtex">gkbibtex</a> — not configured here.</p>
 <p><strong>Warnings.</strong> Undefined cite/ref keys underline the key only (not the whole wrapped paragraph). Bad-box warnings are hidden. The rest show in Problems (<code>Cmd+Shift+M</code>).</p>
 </details>
 
@@ -215,12 +216,12 @@ trying to do; open a fold for the keys and details.
 <tr><td>Shift-Cmd-click in Skim</td><td>Same jump back to this line</td></tr></tbody>
 </table>
 <p><code>Option+Cmd+J</code> in the <code>.tex</code> shows the matching spot in the <strong>project</strong> PDF (the root file’s PDF, even if you are in an <code>\input</code> / <code>\include</code> file) and brings Skim to the front. In Skim, the same chord or Shift-Cmd-click jumps to that source line in VS Code.</p>
-<p><code>install.sh</code> points Skim at the <code>code</code> CLI and binds the Skim shortcut. <strong>Quit and reopen Skim</strong> after install or click-back may still go to Emacs. Skim stores only one inverse-search target.</p>
+<p><code>install.sh</code> points Skim at the <code>code</code> CLI and binds the Skim shortcut. <strong>Quit and reopen Skim</strong> after install or click-back may still go to the editor Skim used before. Skim stores only one inverse-search target.</p>
 </details>
 
 <details>
 <summary><strong>Outline</strong> — <code>Option+Cmd+1</code> <code>2</code> <code>3</code> · <code>A</code> all · <code>T</code> toggle · <code>0</code>/<code>O</code> solo</summary>
-<p>Each heading folds only its own body, so child headings stay visible (Emacs outline-mode, not LaTeX Workshop’s hierarchical folds).</p>
+<p>Each heading folds only its own body, so child headings stay visible (unlike LaTeX Workshop’s hierarchical folds).</p>
 <table>
 <thead><tr><th>Key</th><th>What it does</th></tr></thead>
 <tbody><tr><td><code>Option+Cmd+1</code></td><td>Every heading visible; all bodies hidden</td></tr>
@@ -234,7 +235,7 @@ trying to do; open a fold for the keys and details.
 <p>Daily: <code>1</code> for the skeleton, move to a heading, <code>T</code> to open it — or <code>0</code> to solo wherever you are.</p>
 <p><code>1</code>/<code>2</code>/<code>3</code> also fold the preamble and the <code>\begin{document}</code> block. On a book, <code>2</code> leaves <code>\part</code> / <code>\chapter</code> intros open as well (anything shallower than <code>\subsection</code>). Headings are <code>\part</code> through <code>\subparagraph</code>, plus <code>\begin{frame}</code> in Beamer talks (put <code>\frametitle</code> on the same line so <code>1</code> lists slide titles).</p>
 <p>In markdown and code, the same keys use VS Code’s native fold levels (those <strong>are</strong> hierarchical: folding a level hides what is under it).</p>
-<p>Headings are colored like Emacs <code>font-latex</code>: <code>\part</code> / <code>\chapter</code> / <code>\section</code> larger bold blue; <code>\subsection</code> smaller lighter blue; <code>\subsubsection</code> that blue at body size; <code>\paragraph</code> / <code>\subparagraph</code> italic purple. <code>\footnote{...}</code> gets a light wash so the note reads as a unit. Sticky scroll pins up to 3 enclosing heading lines at the top of the editor. Tune <code>ensureDecos()</code> in <code>extensions/gk.gk-outline/extension.js</code> and re-run <code>install.sh</code>.</p>
+<p>Headings are colored: <code>\part</code> / <code>\chapter</code> / <code>\section</code> larger bold blue; <code>\subsection</code> smaller lighter blue; <code>\subsubsection</code> that blue at body size; <code>\paragraph</code> / <code>\subparagraph</code> italic purple. <code>\footnote{...}</code> gets a light wash so the note reads as a unit. Sticky scroll pins up to 3 enclosing heading lines at the top of the editor. Tune <code>ensureDecos()</code> in <code>extensions/gk.gk-outline/extension.js</code> and re-run <code>install.sh</code>.</p>
 </details>
 
 <details>
@@ -257,7 +258,7 @@ trying to do; open a fold for the keys and details.
 <tbody><tr><td><code>Cmd+Shift+V</code></td><td>Built-in markdown preview (read-only, not pandoc)</td></tr>
 <tr><td><code>Option+Cmd+V</code></td><td>Open this markdown or plain-text file in Typora (save first) — the same key that opens the PDF from a <code>.tex</code></td></tr></tbody>
 </table>
-<p>Typora is installed by gk-mac-setup. In markdown, <code>Option+Cmd+1/2/3</code>, <code>A</code>, <code>T</code>, <code>0</code> fold by heading level (see Outline).</p>
+<p>Typora is a separate app (typora.io). In markdown, <code>Option+Cmd+1/2/3</code>, <code>A</code>, <code>T</code>, <code>0</code> fold by heading level (see Outline).</p>
 </details>
 
 <details>
@@ -267,7 +268,7 @@ trying to do; open a fold for the keys and details.
 
 <details>
 <summary><strong>Spelling and grammar</strong> — Code Spell Checker · LTeX+</summary>
-<p>Code Spell Checker uses <code>~/.cspell/custom-dictionary-user.txt</code> on everything (<code>Cmd+.</code> on a flagged word adds it); that path is a link to <code>cspell/custom-dictionary-user.txt</code> in this repo, so a word added on one Mac reaches the others through gk-sync. LTeX+'s dictionary, disabled rules, and hidden false positives go to the user settings (<code>ltex.configurationTarget</code>), which are likewise a link into this repo, not into the paper's <code>.vscode/</code>. LTeX+ (LanguageTool grammar) runs on markdown, html, and plain text only — not on <code>.tex</code>. (Grammarly’s VS Code extension died with its SDK in January 2024 and is gone.)</p>
+<p>Code Spell Checker uses <code>~/.cspell/custom-dictionary-user.txt</code> on everything (<code>Cmd+.</code> on a flagged word adds it); that path is a link to <code>cspell/custom-dictionary-user.txt</code> in this repo, so a word you add is saved in the repository and reaches your other Macs when the repository is synced. LTeX+'s dictionary, disabled rules, and hidden false positives go to the user settings (<code>ltex.configurationTarget</code>), which are likewise a link into this repo, not into the paper's <code>.vscode/</code>. LTeX+ (LanguageTool grammar) runs on markdown, html, and plain text only — not on <code>.tex</code>. (Grammarly’s VS Code extension died with its SDK in January 2024 and is gone.)</p>
 </details>
 
 ## 5 · This repo
@@ -279,8 +280,8 @@ git pull
 ./install.sh          # this Mac ← repo</code></pre>
 <pre><code>./capture.sh          # repo ← this Mac’s live settings
 git diff</code></pre>
-<p><code>install.sh</code> backs up to <code>~/.gk-vscode-backups/</code>, then links VS Code's settings, keybindings, tasks, and snippets, and the cSpell dictionary, to this repo (links, not copies, since 2026-10-03: what VS Code writes to them is in the repo at once, and gk-sync commits it); installs <code>gk-outline</code>; points Skim at VS Code and binds <code>Option+Cmd+J</code> in Skim; installs <code>vscode/extensions.txt</code>; <strong>re-enables</strong> those extensions if they were disabled; patches LaTeX Workshop underlines. <strong>Quit VS Code before</strong> <code>./install.sh</code>, then reopen (and Skim if it was open).</p>
-<p><code>capture.sh</code> now only refreshes <code>vscode/extensions.txt</code> on a Mac whose config is linked (and still copies settings on one that holds copies). It does <strong>not</strong> copy <code>gk-outline</code> or <code>skim/Go to Source.applescript</code>. Edit those in this repo; gk-sync pulls and installs on each Mac.</p>
+<p><code>install.sh</code> backs up to <code>~/.gk-vscode-backups/</code>, then links VS Code's settings, keybindings, tasks, and snippets, and the cSpell dictionary, to this repo (links, not copies: what VS Code writes to them is in the repository at once); installs <code>gk-outline</code>; points Skim at VS Code and binds <code>Option+Cmd+J</code> in Skim; installs <code>vscode/extensions.txt</code>; <strong>re-enables</strong> those extensions if they were disabled; patches LaTeX Workshop underlines. <strong>Quit VS Code before</strong> <code>./install.sh</code>, then reopen (and Skim if it was open).</p>
+<p><code>capture.sh</code> now only refreshes <code>vscode/extensions.txt</code> on a Mac whose config is linked (and still copies settings on one that holds copies). It does <strong>not</strong> copy <code>gk-outline</code> or <code>skim/Go to Source.applescript</code>. Edit those in this repository and run <code>install.sh</code> on each Mac.</p>
 </details>
 
 <details>
@@ -297,7 +298,7 @@ git diff</code></pre>
 <tr><td><code>skim/Go to Source.applescript</code></td><td>Skim → VS Code (Scripts menu)</td></tr>
 <tr><td><code>install.sh</code> / <code>capture.sh</code></td><td>Repo → Mac / Mac → repo</td></tr>
 <tr><td><code>scripts/patch-lw-diagnostics.py</code></td><td>Cite/ref underline = the key only</td></tr>
-<tr><td><code>docs/EMACS_PORT.md</code></td><td>Emacs features still to port</td></tr></tbody>
+</tbody>
 </table>
 </details>
 
@@ -305,5 +306,4 @@ git diff</code></pre>
 <summary><strong>What this repo changes in stock VS Code</strong> — for when something behaves differently than the docs say</summary>
 <p>Keys added or changed (all in <code>vscode/keybindings.json</code>): <code>Cmd+S</code> builds in <code>.tex</code>; <code>Cmd+Q</code> twice; <code>Cmd+W</code> closes the file (twice to close the window); <code>Cmd+Delete</code> to the wrapped-line start; <code>Ctrl+X</code> then <code>I</code> insert file; <code>Ctrl+J</code> / <code>Ctrl+Shift+J</code> paragraph join/reflow; <code>Ctrl+K</code> kill to end of the wrapped line (clipboard); <code>Cmd+C</code>/<code>X</code> with no selection do nothing (they would copy/cut a whole joined paragraph) and <code>Cmd+Shift+K</code> is unbound for the same reason; <code>Cmd+K Cmd+F</code> / <code>Option+Shift+F</code> format selection/file (latexindent), <code>Cmd+K Shift+Cmd+F</code> the frame around the cursor, <code>Cmd+K Option+Cmd+F</code> this line within its frame; <code>Ctrl+,</code> / <code>Ctrl+.</code> previous / next sentence; <code>Ctrl+Up/Down</code> scroll; <code>Option+Cmd+Q</code> / <code>H</code> toggles; <code>Option+Cmd+1 2 3 0 O A T</code> outline; <code>Option+Cmd+R</code> recipes; <code>Option+Cmd+V</code> Typora (markdown/text); <code>Option+'</code> quotes. <code>Option+Cmd+B</code>, <code>V</code>, <code>J</code>, <code>C</code>, <code>M</code>, <code>[</code>, <code>]</code> and the <code>Cmd+L</code> chords are LaTeX Workshop’s own. File / line / word movement is stock VS Code (<code>Cmd+Up</code> / <code>Down</code>, <code>Cmd+Left</code> / <code>Right</code>, <code>Option+Left</code> / <code>Right</code>). Word deletion is stock too: <code>Option+Delete</code> deletes the word behind the cursor, <code>Option+Fn+Delete</code> the word ahead, and <code>Shift+Option+Fn+Delete</code> deletes through to the end of the next word — the one to use when the cursor sits a space before it.</p>
 <p>Settings (all in <code>vscode/settings.json</code>): word wrap on everywhere; quick suggestions, inline suggestions, and occurrence highlight off; built-in Copilot / Chat hidden (<code>chat.disableAIFeatures</code>); Claude Code prefers a new editor tab (<code>claudeCode.preferredLocation</code>); sticky scroll (max 3 lines); word-level diffs; <code>build/</code> excluded from search; the Source Control icon does not flash a progress spinner; untrusted files open without asking; theme follows the Mac (Visual Studio Light / Dark); in every theme the current search match is solid orange with black text and the other matches are outlined in yellow; zoom 2. LaTeX Workshop: latexmk default, <code>build/</code> aux dir, PDF beside the <code>.tex</code>, Skim as viewer, bad-box warnings hidden.</p>
-<p>Porting from IQSS.emacs: <a href="docs/EMACS_PORT.md"><code>docs/EMACS_PORT.md</code></a>.</p>
 </details>

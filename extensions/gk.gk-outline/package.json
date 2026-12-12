@@ -1,7 +1,7 @@
 {
   "name": "gk-outline",
-  "displayName": "GK Outline: Emacs outline-mode folding for LaTeX",
-  "description": "Folds LaTeX the way Emacs outline-mode does: every sectioning heading stays visible while its body text collapses.",
+  "displayName": "GK Outline: heading folding for LaTeX",
+  "description": "Folds LaTeX by headings: every sectioning heading stays visible while its body text collapses.",
   "version": "0.1.0",
   "publisher": "gk",
   "license": "MIT",
