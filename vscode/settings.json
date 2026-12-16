@@ -431,5 +431,6 @@
             "{\"rule\":\"ATD_VERBS_TO_COLLOCATION\",\"sentence\":\"^\\\\QPrior Work.\\\\E$\"}"
         ]
     },
-    "claudeCode.focusView": true
+    "claudeCode.focusView": true,
+    "claudeCode.newLook": true
 }
